@@ -18,3 +18,66 @@ form {margin-bottom:22px} h2 {font-size:20px; margin:0}
 label,#reset {color:#c6baff} p {color:#c1bfce; line-height:1.55; font-size:14px} input {width:100%}
 input::file-selector-button {background:#b4a1ff; color:#0d0e14; margin-right:12px}
 input::file-selector-button:hover {color:white} #status {min-height:24px}
+
+/* Kairo Home Search */
+
+#search-form {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(560px, 86vw);
+  min-height: 58px;
+  margin: 32px auto 0;
+  padding: 8px 12px 8px 20px;
+
+  background: #14141fc9;
+  backdrop-filter: blur(24px);
+  border: 1px solid #b4a1ff40;
+  border-radius: 20px;
+
+  box-shadow: 0 8px 32px #08081840;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+#search-form:focus-within {
+  border-color: #b4a1ff;
+  box-shadow: 0 0 24px #b4a1ff30;
+}
+
+#search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #faf8ff;
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 0;
+}
+
+#search-input::placeholder {
+  color: #b6b4ca;
+}
+
+#search-input:focus-visible {
+  outline: none;
+}
+
+#search-form button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+}
+
+#search-form button:hover {
+  background: #b4a1ff20;
+}
+
+#search-form > svg {
+  flex-shrink: 0;
+}

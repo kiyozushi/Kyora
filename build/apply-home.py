@@ -31,7 +31,7 @@ csp = (
     '<meta http-equiv="Content-Security-Policy" '
     'content="default-src \'none\'; '
     'script-src chrome:; style-src chrome:; '
-    'img-src chrome: data: blob:; '
+    'img-src chrome: data: blob: moz-newtab-wallpaper:; '
     'object-src \'none\'; base-uri \'none\'; '
     'form-action \'none\';">'
 )
