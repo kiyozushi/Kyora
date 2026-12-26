@@ -1,0 +1,23 @@
+Kyora 0.1.0-alpha.1
+An independent browser based on Firefox 162.0.2. Mozilla does not sponsor
+or endorse Kyora. Mozilla and Firefox marks belong to their owners.
+
+Mozilla Public License 2.0 (MPL)
+Files covered by the MPL, including Kyora changes to those files, remain
+available under the MPL. See MPL-2.0.txt. Existing notices and other
+third-party licences remain in effect. See about:license in the browser
+and the individual source files. This notice grants no trademark rights
+and does not set a blanket licence for independent code or artwork.
+
+Source
+Obtain kyora-0.1.0-alpha.1-source-overlay.tar.xz beside the browser archive
+at https://github.com/kiyozushi/Kyora/releases/tag/v0.1.0-alpha.1
+Use the included SOURCE.txt to combine it with Mozilla's source from
+https://archive.mozilla.org/pub/firefox/releases/162.0.2/source/firefox-162.0.2.source.tar.xz
+If the upstream download becomes unavailable, request a copy at
+https://github.com/kiyozushi/Kyora/issues
+
+Updates
+This experimental package requests manual browser updates. Check the
+Kyora releases page for replacements. No automatic security fixes are
+promised. Use a dedicated profile and avoid sensitive browsing.

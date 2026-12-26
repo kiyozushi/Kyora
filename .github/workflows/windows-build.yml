@@ -39,7 +39,7 @@ jobs:
             throw "Source download failed"
           }
 
-      - name: Prepare Kyora
+      - name: Verify, extract and bootstrap Kyora
         shell: pwsh
         run: |
           $env:MOZILLABUILD = "C:\mozilla-build"

@@ -1,13 +1,43 @@
-# Kyora · native development
+# Kyora
 
-designed by kiyozushi<br>
-Your browser, Your way.
+**Your browser, Your way.** · Designed by kiyozushi
 
-Kyora is the Firefox-based browser in the Kairo ecosystem. The development paths, browser/branding/kairo directory and kairo.canvas preferences retain their original identifiers for compatibility.
+Kyora is a Firefox-based browser in the Kairo ecosystem. Open **Studio** on the home page to choose a landscape, import a wallpaper or match the browser toolbar to your image.
 
-Select a palette in **Home → Studio → Theme**. The profile pref `kairo.canvas.theme` defaults to Midnight. Home uses the native actors, while browser and About windows use a generated privileged stylesheet with live `-moz-pref` rules. No theme stylesheet is injected into web content. Private windows and forced colour modes keep native browser styling.
+## Alpha 1 testing
 
-## Existing native build
+The Linux x86_64 package passed a local smoke test on EndeavourOS under Wayland. Windows x64 testing is pending. Automatic updates have not been verified. Use a separate test profile and keep your usual browser as the default.
+
+## Try the Linux package
+
+Place the archive and its matching checksum in an empty directory. Open a terminal there and run the following in Fish. The browser opens only if verification and extraction succeed.
+
+```fish
+sha256sum -c kyora-0.1.0-alpha.1-linux-x86_64.tar.xz.sha256
+and tar -xJf kyora-0.1.0-alpha.1-linux-x86_64.tar.xz
+and mkdir -p test-profile
+and ./kyora/kyora -no-remote -profile "$PWD/test-profile"
+```
+
+To keep your settings, close Kyora and run the following from the same directory.
+
+```fish
+./kyora/kyora -no-remote -profile "$PWD/test-profile"
+```
+
+## Canvas Studio
+
+Choose **Midnight**, **Sakura**, **Aurora**, **Eclipse**, **Frost** or **Sunset** under **Official Themes**. To mix a palette with a different landscape, pick a separate **Wallpaper**. Enable **Wallpaper colours** to derive the toolbar accents from that image.
+
+Use **Browse** to import a PNG, JPEG or WebP up to 12 MiB. Each profile can store up to 12 imports. Adjust the zoom and position under **Framing**, then open a new tab to see the result.
+
+## Native development
+
+The development paths, browser/branding/kairo directory and kairo.canvas preferences retain their original identifiers for compatibility.
+
+Select a palette in **Home → Studio → Official Themes**. The profile pref `kairo.canvas.theme` defaults to Midnight. Home uses the native actors, while browser and About windows use a generated privileged stylesheet with live `-moz-pref` rules. No theme stylesheet is injected into web content. Private windows and forced colour modes keep native browser styling.
+
+### Existing native build
 
 Run only the apply scripts relevant to your changes. For changes to `home/themes.json`, regenerate **both** Home and browser chrome. `native/chrome.css` contains the shared browser rules. Do not change the generated Firefox files directly.
 
@@ -42,7 +72,7 @@ python3 build/windows.py test
 python3 build/windows.py run
 ```
 
-Prepare verifies the pinned SHA-512, extracts a fresh source tree and runs Mozilla's interactive bootstrap. Review any toolchain installation prompts. Use build, test and run for subsequent iterations. The Windows object tree and profile are separate from Linux. `python3 tests/platforms.py` checks inputs only. Do not distribute builds until native testing, update isolation, licensing and signing have been reviewed.
+Prepare verifies the pinned SHA-512, extracts a fresh source tree and runs Mozilla's bootstrap with `--no-interactive`. Use build, test and run for subsequent iterations. The Windows object tree and profile are separate from Linux. `python3 tests/platforms.py` checks inputs only. Do not distribute builds until native testing, update isolation, licensing and signing have been reviewed.
 
 ## Initial native setup
 
@@ -66,7 +96,7 @@ Canvas Studio matches the wallpaper to the theme by default. Choose one of the s
 Do not run a second build against the same object tree. `./build/prepare --check` verifies cached archives and probes the local WASI toolchain without re-extracting packages. `build/arch.lock` pins Arch package digests for NASM, cbindgen and the WASI tools. The wrapper points Mach at these local tools, Mozilla state and object directory `.firefox/obj-162.0.2`. Browser tests and debug symbols are omitted in this development configuration, not sandboxing. To check a completed build:
 
 ```fish
-.firefox/obj-162.0.2/dist/bin/firefox --version
+.firefox/obj-162.0.2/dist/bin/kyora --version
 mkdir -p .firefox/native-profile
-.firefox/obj-162.0.2/dist/bin/firefox -no-remote -profile "$PWD/.firefox/native-profile" about:blank
+.firefox/obj-162.0.2/dist/bin/kyora -no-remote -profile "$PWD/.firefox/native-profile" about:blank
 ```

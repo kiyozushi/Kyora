@@ -3,12 +3,15 @@
 from pathlib import Path
 import shutil
 import re
+import subprocess
+import sys
 
 root = Path(__file__).resolve().parent.parent
 source = root / ".firefox/firefox-162.0.2"
 branding = source / "browser/branding"
 target = branding / "kairo"
 assets = root / "branding"
+subprocess.run([sys.executable, str(root / "build" / "apply-license.py")], check=True)
 
 # Create a separate branding directory.
 if not target.exists():
@@ -48,6 +51,16 @@ for size in (16, 24, 32, 48, 64, 128, 256):
         assets / f"orbit-{size}.png",
         target / f"default{size}.png",
     )
+
+# Use Orbit for the Windows app and regular Start tiles, plus the 22px fallback.
+for name, asset in (
+    ("firefox.ico", "orbit.ico"),
+    ("firefox64.ico", "orbit.ico"),
+    ("default22.png", "orbit-22.png"),
+    ("VisualElements_70.png", "orbit-70.png"),
+    ("VisualElements_150.png", "orbit-150.png"),
+):
+    shutil.copy2(assets / asset, target / name)
 
 # Install About dialog artwork.
 content = target / "content"
