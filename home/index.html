@@ -37,9 +37,24 @@
 <footer id="signature"><span>designed by kiyozushi</span><span>Your browser, Your way.</span></footer>
 <dialog aria-labelledby="title"><form method="dialog"><h2 id="title">Canvas Studio</h2><button aria-label="Close">×</button></form>
 <div class="columns"><section>
-<fieldset id="themes"><legend>Theme</legend><div id="presets"></div><p id="theme-status" role="status"></p></fieldset>
+<fieldset id="themes"><legend>Official Themes</legend><div id="presets"></div><p id="theme-status" role="status"></p></fieldset>
+<section id="personal-themes">
+  <strong>My Themes</strong>
+  <div id="personal-list"></div>
+  <p id="personal-empty">Import a wallpaper to create your own theme.</p>
+  <div id="personal-editor" hidden>
+    <label for="personal-name">Theme name</label>
+    <div class="row">
+      <input id="personal-name" type="text" maxlength="40">
+      <button id="personal-save" type="button">Save</button>
+    </div>
+  </div>
+</section>
 <div class="colour-row"><label><input id="auto" type="checkbox"> Wallpaper colours</label>
-<label>Accent <input type="color" id="picker"></label><button type="button" id="original">Reset</button></div>
+<label>Primary <input type="color" id="picker"></label>
+<label id="secondary-label" hidden>
+  Secondary <input type="color" id="secondary-picker">
+</label><button type="button" id="original">Reset</button></div>
 <label for="landscape">Wallpaper</label>
 <select id="landscape"><option value="theme">Match current theme</option></select>
 <div id="gallery" aria-label="Wallpaper gallery"></div>

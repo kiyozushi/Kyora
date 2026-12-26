@@ -29,6 +29,8 @@ export class KairoHomeChild extends JSWindowActorChild {
       ready: "KairoHome:Ready",
       frame: "KairoHome:Frame",
       tint: "KairoHome:Tint",
+      secondary: "KairoHome:Secondary",
+      renamePersonal: "KairoHome:RenamePersonal",
       choose: "KairoHome:ChooseWallpaper",
       get: "KairoHome:GetWallpaper",
       save: "KairoHome:SaveWallpaper",
@@ -45,6 +47,12 @@ export class KairoHomeChild extends JSWindowActorChild {
       if (action === "choose" || action === "reset") data = detail.choice;
       if (action === "frame") data = { key: detail.key, frame: detail.frame };
       if (action === "tint") data = detail.tint;
+      if (action === "secondary") {
+        data = { key: detail.key, color: detail.color };
+      }
+      if (action === "renamePersonal") {
+        data = { key: detail.key, name: detail.name };
+      }
       if (action === "save") {
         const image = detail.image;
 

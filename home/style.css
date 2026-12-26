@@ -164,3 +164,132 @@ input::file-selector-button:hover {color:white} #status {min-height:24px}
 #signature span:first-child {font-size:12px; color:#eeeafc}
 #signature span:last-child {font-weight:600; letter-spacing:.02em}
 @media(max-height:480px) {#signature {display:none}}
+
+
+/* Canvas Studio personal themes */
+#personal-themes {
+  margin: 16px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+#personal-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+#personal-list button {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+#personal-list button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+#personal-list img {
+  width: 100%;
+  height: 58px;
+  object-fit: cover;
+}
+
+#personal-list span {
+  display: block;
+  max-width: 100%;
+  padding: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#personal-editor {
+  margin-top: 12px;
+}
+
+#personal-name {
+  flex: 1;
+  min-width: 0;
+}
+
+#personal-themes [hidden] {
+  display: none !important;
+}
+
+
+/* Compact Canvas Studio layout */
+#personal-themes {
+  margin: 10px 0;
+  padding-top: 10px;
+}
+
+#personal-list {
+  gap: 6px;
+  margin-top: 7px;
+  max-height: 150px;
+}
+
+#personal-list img {
+  height: 48px;
+}
+
+#personal-editor {
+  margin-top: 8px;
+}
+
+#personal-name {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: #f4f4f5;
+  font: inherit;
+}
+
+#personal-name:focus {
+  outline: 1px solid var(--accent);
+}
+
+#secondary-picker {
+  background: none;
+  width: 32px;
+  border: 0;
+  padding: 0;
+}
+
+#secondary-label[hidden] {
+  display: none !important;
+}
+
+.colour-row {
+  gap: 8px;
+}
+
+#gallery {
+  max-height: 170px;
+}
+
+
+/* Home branding position */
+header > strong {
+  translate: 0 -16px;
+}
+
+/* Keep Studio controls accessible */
+dialog > form[method="dialog"] {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  padding: 10px 0;
+}

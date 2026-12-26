@@ -16,6 +16,7 @@ const ACCENT = "kairo.canvas.accent";
 const isHex = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 let seedsPromise;
 const PERSONAL = "kairo.canvas.personal.";
+const SECONDARY = "kairo.canvas.secondary.";
 
 function readPersonal(key) {
   const fallback = {
@@ -67,7 +68,13 @@ async function updateAccent() {
     }
   }
   if (Services.prefs.getStringPref(ACCENT, "") !== accent) Services.prefs.setStringPref(ACCENT, accent);
-  return { tint, accent };
+  const savedSecondary = personal
+    ? readPersonal(personal).secondary : "";
+  const secondary = isHex(savedSecondary) ? savedSecondary : "";
+  if (Services.prefs.getStringPref(SECONDARY, "") !== secondary) {
+    Services.prefs.setStringPref(SECONDARY, secondary);
+  }
+  return { tint, accent, secondary };
 }
 
 let wallpaperQueue = Promise.resolve();
@@ -212,12 +219,45 @@ export class KairoHomeParent extends JSWindowActorParent {
         Services.prefs.setStringPref(FRAME + key, JSON.stringify(frame));
         return changed();
       }
+      case "KairoHome:RenamePersonal": {
+        const { key, name } = message.data || {};
+        if (!SLOTS.includes(key) ||
+            !await IOUtils.exists(file(key)) ||
+            typeof name !== "string" ||
+            !name.trim() || name.trim().length > 40) {
+          throw new Error("Invalid personal theme name");
+        }
+        writePersonal(key, {
+          ...readPersonal(key),
+          name: name.trim()
+        });
+        return changed();
+      }
+      case "KairoHome:Secondary": {
+        const { key, color } = message.data || {};
+        if (!SLOTS.includes(key) ||
+            key !== selectedPersonal() ||
+            !await IOUtils.exists(file(key)) ||
+            !isHex(color)) {
+          throw new Error("Invalid secondary colour");
+        }
+        writePersonal(key, {
+          ...readPersonal(key),
+          secondary: color
+        });
+        return changed();
+      }
       case "KairoHome:Tint": {
         const tint = message.data;
         if (!isHex(tint) && !["auto", "preset"].includes(tint)) throw new Error("Invalid tint");
         const key = selectedPersonal();
         if (key) {
-          writePersonal(key, { ...readPersonal(key), tint });
+          writePersonal(key, {
+            ...readPersonal(key),
+            tint,
+            secondary: ["auto", "preset"].includes(tint)
+              ? "" : readPersonal(key).secondary
+          });
         } else {
           Services.prefs.setStringPref(TINT, tint);
         }

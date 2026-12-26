@@ -13,7 +13,9 @@ function importURL(key) {
 }
 
 function drawGallery() {
-  const signature = JSON.stringify(wallpaper.library);
+  const signature = JSON.stringify([
+    wallpaper.library, wallpaper.personal
+  ]);
   if (signature !== galleryKey) {
     galleryKey = signature;
     gallery.replaceChildren();
@@ -21,10 +23,14 @@ function drawGallery() {
       if (option.value.startsWith('custom')) option.remove();
     }
     for (const key of Object.keys(wallpaper.library)) {
-      landscape.add(new Option(`Import ${Number(key.slice(6)) + 1}`, key));
+      landscape.add(new Option(
+        wallpaper.personal?.[key]?.name ||
+        `Import ${Number(key.slice(6)) + 1}`, key
+      ));
     }
     for (const option of [...landscape.options].slice(1)) {
       const key = option.value;
+      if (key.startsWith('custom')) continue;
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.value = key;
@@ -47,12 +53,60 @@ function drawGallery() {
   if (!landscape.value) landscape.value = 'theme';
   currentArt = landscape.value === 'theme' ? document.documentElement.dataset.theme : landscape.value;
   reset.hidden = !Object.hasOwn(wallpaper.library, currentArt);
+  drawPersonalThemes();
   for (const button of gallery.children) {
     button.setAttribute('aria-pressed', String(button.value === currentArt));
     const img = button.firstElementChild;
     if (gallery.closest('dialog').open && !img.src) img.src = img.dataset.url;
   }
 }
+
+function drawPersonalThemes() {
+  const list = document.querySelector('#personal-list');
+  const editor = document.querySelector('#personal-editor');
+  const name = document.querySelector('#personal-name');
+  const keys = Object.keys(wallpaper.library);
+  list.replaceChildren();
+
+  document.querySelector('#personal-empty').hidden = keys.length > 0;
+
+  for (const key of keys) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(key === currentArt));
+
+    const image = new Image();
+    image.alt = '';
+    image.loading = 'lazy';
+    if (gallery.closest('dialog').open) image.src = importURL(key);
+
+    const label = document.createElement('span');
+    label.textContent = wallpaper.personal?.[key]?.name ||
+      `Import ${Number(key.slice(6)) + 1}`;
+
+    button.append(image, label);
+    button.onclick = () => {
+      landscape.value = key;
+      landscape.dispatchEvent(new Event('change'));
+    };
+    list.append(button);
+  }
+
+  editor.hidden = !keys.includes(currentArt);
+  if (document.activeElement !== name || name.dataset.key !== currentArt) {
+    name.value = wallpaper.personal?.[currentArt]?.name || '';
+  }
+  name.dataset.key = currentArt;
+}
+
+document.querySelector('#personal-save').onclick = () => {
+  const input = document.querySelector('#personal-name');
+  if (!input.value.trim()) return;
+  saveStudio('renamePersonal', {
+    key: input.dataset.key,
+    name: input.value.trim()
+  });
+};
 
 function frameImage(image, [x,y,zoom]) {
   image.style.objectPosition = image.style.transformOrigin = `${x}% ${y}%`;
@@ -88,10 +142,22 @@ document.querySelector('#recenter').onclick = () => {
 
 function applyTint() {
   const root = document.documentElement;
-  const {accent, tint} = wallpaper;
+  const {accent, tint, secondary} = wallpaper;
   autoTint.checked = tint === 'auto';
   root.dataset.automatic = String(autoTint.checked);
   picker.value = accent || activePalette.accent;
+  const secondaryPicker = document.querySelector('#secondary-picker');
+  document.querySelector('#secondary-label').hidden =
+    !Object.hasOwn(wallpaper.library, currentArt);
+
+  const primary = picker.value;
+  const derived = accent
+    ? '#' + primary.slice(1).match(/../g).map(channel =>
+        Math.round(parseInt(channel, 16) * .55 + 255 * .45)
+          .toString(16).padStart(2, '0')).join('')
+    : activePalette.accent2;
+
+  secondaryPicker.value = secondary || derived;
   for (const [key, value] of Object.entries(activePalette)) {
     root.style.setProperty(`--${key}`, value);
   }
@@ -101,7 +167,14 @@ function applyTint() {
     root.style.setProperty('--surface', `color-mix(in srgb, #0d0d14 91%, ${accent})`);
     root.style.setProperty('--line', `color-mix(in srgb, #171722 74%, ${accent})`);
   }
+  if (secondary) root.style.setProperty('--accent2', secondary);
 }
+document.querySelector('#secondary-picker').onchange = event =>
+  saveStudio('secondary', {
+    key: currentArt,
+    color: event.target.value
+  });
+
 autoTint.onchange = () => saveStudio('tint', {tint: autoTint.checked ? 'auto' : 'preset'});
 picker.onchange = () => saveStudio('tint', {tint: picker.value});
 document.querySelector('#original').onclick = () => saveStudio('tint', {tint:'preset'});
