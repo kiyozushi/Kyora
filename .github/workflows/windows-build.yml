@@ -2,6 +2,11 @@ name: Kyora Windows Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/kairo-chrome
+    paths:
+      - '.github/workflows/windows-build.yml'
 
 permissions:
   contents: read
