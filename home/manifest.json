@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Kairo Home",
+  "icons": {"16":"orbit.svg", "32":"orbit.svg", "48":"orbit.svg", "96":"orbit.svg"},
+  "version": "0.1.0.1",
+  "description": "A local, customisable new tab for Kairo Browser.",
+  "browser_specific_settings": {"gecko": {"id": "home@kairo.local", "strict_min_version": "142.0", "data_collection_permissions": {"required": ["none"]}}},
+  "chrome_url_overrides": {"newtab": "index.html"}
+}

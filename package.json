@@ -1,0 +1,10 @@
+{
+  "name": "kairo-browser-dev",
+  "private": true,
+  "scripts": {
+    "start": "./kairo-dev",
+    "lint": "web-ext lint --source-dir home",
+    "test": "python3 tests/firefox.py"
+  },
+  "devDependencies": {"web-ext": "10.10.0"}
+}

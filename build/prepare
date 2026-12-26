@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Pinned x86_64 Arch development setup. No root or global package changes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+[[ $(uname -m) == x86_64 && $(clang -dumpversion) == 23.* ]] || { echo 'Expected x86_64 and Clang 23'; exit 1; }
+export PATH="/usr/bin:$root/.local-tools:$PATH"
+command -v node >/dev/null || { echo 'Node is required'; exit 1; }
+mkdir -p .firefox/tools
+cd .firefox
+fetch() {
+  if [[ ! -f $1 ]]; then
+    curl -fsSL --retry 2 -o "$1.part" "$2" || curl -fsSL --retry 2 -o "$1.part" "$3"
+    mv "$1.part" "$1"
+  fi
+}
+src=firefox-162.0.2
+tarball=$src.source.tar.xz
+url=https://archive.mozilla.org/pub/firefox/releases/162.0.2/source/$tarball
+fetch "$tarball" "$url" "$url"
+sha512sum -c ../build/firefox.sha512
+if [[ ! -d $src ]]; then
+  staging=$(mktemp -d "$PWD/extract.XXXXXXXX")
+  tar -xJf "$tarball" -C "$staging"
+  mv "$staging/$src" "$src"
+  rmdir "$staging"
+fi
+[[ -x $src/mach && $(<"$src/browser/config/version.txt") == 162.0.2 ]]
+cd tools
+while read -r name file digest; do
+  fetch "$name.pkg" "https://geo.mirror.pkgbuild.com/extra/os/x86_64/$file" "https://archive.archlinux.org/packages/${name:0:1}/$name/$file"
+  printf '%s  %s.pkg\n' "$digest" "$name" | sha256sum -c -
+  if [[ ${1:-} != --check ]]; then
+    case "$name" in
+      nasm|cbindgen) bsdtar -xf "$name.pkg" "usr/bin/$name" ;;
+      wasi-*) bsdtar -xf "$name.pkg" usr ;;
+    esac
+  fi
+done < "$root/build/arch.lock"
+if [[ ! -e usr/lib/clang/23/include ]]; then
+  ln -s "$(clang -print-resource-dir)/include" usr/lib/clang/23/include
+fi
+usr/bin/nasm --version
+usr/bin/cbindgen --version
+printf '#include <cstring>\nint main(){return 0;}\n' | clang++ --target=wasm32-wasip1 -resource-dir="$PWD/usr/lib/clang/23" --sysroot="$PWD/usr/share/wasi-sysroot" -x c++ - -o /dev/null
+echo 'Local toolchain verified.'

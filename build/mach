@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd -P)
+work="$root/.firefox"
+export MOZCONFIG="$root/build/mozconfig" MOZBUILD_STATE_PATH="$work/state"
+export PATH="$work/tools/usr/bin:/usr/bin:$root/.local-tools:/bin"
+export WASI_SYSROOT="$work/tools/usr/share/wasi-sysroot"
+export WASM_CC="clang -resource-dir=$work/tools/usr/lib/clang/23"
+export WASM_CXX="clang++ -resource-dir=$work/tools/usr/lib/clang/23"
+export CARGO_HOME="$work/cargo" MACH_TELEMETRY_NO_SUBMIT=1
+unset PYTHONPATH PYTHONHOME PYTHONPYCACHEPREFIX VIRTUAL_ENV
+mkdir -p "$MOZBUILD_STATE_PATH" "$CARGO_HOME"
+cd "$work/firefox-162.0.2"
+exec /usr/bin/python3 ./mach "$@"

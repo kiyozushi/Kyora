@@ -1,0 +1,9 @@
+# Local Linux desktop baseline; no Kairo patches yet.
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/../obj-162.0.2
+mk_add_options MOZ_MAKE_FLAGS="-j4"
+ac_add_options --enable-application=browser
+ac_add_options --disable-bootstrap
+ac_add_options --disable-debug-symbols
+ac_add_options --disable-tests
+ac_add_options --enable-optimize=-O1
+ac_add_options --enable-linker=lld

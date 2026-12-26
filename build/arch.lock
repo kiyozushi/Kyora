@@ -1,0 +1,6 @@
+nasm nasm-3.02-1-x86_64.pkg.tar.zst 3a749b14839e1ea665e42b991fa15dfb6e9fc871b8bf4f8a48a40b789edcf579
+cbindgen cbindgen-0.29.4-1-x86_64.pkg.tar.zst 56df305cf1ad51f4281352864d9c6d5e226dda33eae5e7cb7688a7716d0f50c3
+wasi-libc wasi-libc-1:0+703+1b72a152-1-any.pkg.tar.zst 90ceecd8ab8feeb19f5f4d02ad8c3b77fa0a1574e09bf698b35fa4d7f9bca21c
+wasi-compiler-rt wasi-compiler-rt-23.1.7-3-x86_64.pkg.tar.zst dedd817fe0dce2cbea24638a8908b6d39c2420adb37af66f6b399d86d90e2adf
+wasi-libc++abi wasi-libc++abi-23.1.7-3-x86_64.pkg.tar.zst 3a7bf90be83536d0f6a9d1769c34cc5c49abfa61415b495dd84e417649e90aa9
+wasi-libc++ wasi-libc++-23.1.7-3-x86_64.pkg.tar.zst bf26fca214a917aad0fafe33399da7f246ea1ec19ab9430c50d768aeeb1a68a5

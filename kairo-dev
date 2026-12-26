@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+if ! command -v node >/dev/null; then PATH="$PWD/.local-tools:$PATH"; export PATH; fi
+mkdir -p -m 700 .dev-profile
+exec ./node_modules/.bin/web-ext run --source-dir home --firefox-profile "$PWD/.dev-profile" --keep-profile-changes --start-url about:newtab "$@"

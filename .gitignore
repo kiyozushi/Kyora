@@ -1,0 +1,10 @@
+/.firefox/
+.local-tools/
+node_modules/
+.dev-profile/
+web-ext-artifacts/
+__pycache__/
+*.xpi
+
+/Kairo-Browser-marks.zip
+.env*
