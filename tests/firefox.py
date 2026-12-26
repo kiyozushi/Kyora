@@ -30,7 +30,7 @@ def wait_for(expression):
     raise AssertionError((expression, js('return [location.href,document.body?.innerText.slice(0,500)]')))
 
 
-binary = ROOT / '.firefox' / ('obj-win64/dist/bin/firefox.exe' if os.name == 'nt' else 'obj-162.0.2/dist/bin/firefox')
+binary = ROOT / '.firefox' / ('obj-win64/dist/bin/kyora.exe' if os.name == 'nt' else 'obj-162.0.2/dist/bin/kyora')
 palettes = json.loads((ROOT / 'home/themes.json').read_text())
 
 

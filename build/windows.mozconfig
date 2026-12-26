@@ -4,3 +4,6 @@ ac_add_options --target=x86_64-pc-windows-msvc
 ac_add_options --with-branding=browser/branding/kairo
 ac_add_options --disable-debug-symbols
 ac_add_options --disable-tests
+
+# Kyora application identity
+ac_add_options --with-app-basename=Kyora

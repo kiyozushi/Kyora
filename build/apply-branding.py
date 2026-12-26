@@ -117,3 +117,15 @@ pref("nimbus.enabled", false);
 """)
 
 print("Kairo privacy defaults applied.")
+
+# Kyora application vendor.
+config = source / "browser/moz.configure"
+text = config.read_text()
+updated = text.replace(
+    'imply_option("MOZ_APP_VENDOR", "Mozilla")',
+    'imply_option("MOZ_APP_VENDOR", "Kairo")',
+)
+if updated != text:
+    config.write_text(updated)
+
+print("Kyora application vendor applied.")
