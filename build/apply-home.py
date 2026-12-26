@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import shutil
+import json
 
 root = Path(__file__).resolve().parent.parent
 src = root / ".firefox/firefox-162.0.2"
@@ -15,9 +16,10 @@ files = (
     "index.html",
     "home.js",
     "style.css",
-    "orbit.svg",
-    "dusk.svg",
-    "themes.json",
+    "orbit.svg", "kyora.svg",
+    "themes.json", "seeds.json", "studio.js",
+    *(f"tile-{name.lower()}.webp" for name in json.loads((home / "themes.json").read_text())),
+    *(f"{name.lower()}.webp" for name in json.loads((home / "themes.json").read_text())),
 )
 
 for name in files:
@@ -43,7 +45,7 @@ html = html.replace(
 )
 
 # Use absolute bundled resource URLs for about:newtab.
-for name in ("style.css", "home.js", "orbit.svg", "dusk.svg"):
+for name in ("style.css", "home.js", "studio.js", "orbit.svg", "kyora.svg"):
     html = html.replace(
         f'href="{name}"',
         f'href="chrome://branding/content/kairo-home/{name}"'
@@ -58,6 +60,10 @@ page.write_text(html)
 # Register the bundled Home resources.
 manifest = brand / "content/jar.mn"
 text = manifest.read_text()
+# Retire the old prototype entries on existing incremental builds too.
+for obsolete in ("dusk.svg", "tile-dusk.webp"):
+    entry = f"  content/branding/kairo-home/{obsolete} (kairo-home/{obsolete})"
+    text = text.replace(entry + "\n", "")
 
 for name in files:
     entry = (
@@ -70,5 +76,4 @@ for name in files:
 
 manifest.write_text(text)
 
-print("Kairo Home resources packaged.")
-print("Native redirect not enabled yet.")
+print("Kyora Home resources packaged.")

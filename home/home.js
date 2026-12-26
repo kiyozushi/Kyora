@@ -1,32 +1,37 @@
 function clock() {
   const now = new Date();
   document.querySelector('time').textContent = now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+  document.querySelector('#preview span').textContent = document.querySelector('time').textContent;
   document.querySelector('#date').textContent = now.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
 }
 clock();
 setInterval(clock, 15000);
 
-const scene = document.querySelector('#scene');
+let scene = document.querySelector('#scene');
 const input = document.querySelector('#wallpaper');
 const statusLine = document.querySelector('#status');
 const reset = document.querySelector('#reset');
-const dusk = scene.getAttribute('src');
+const landscape = document.querySelector('#landscape');
+const resources = new URL('.', document.currentScript.src);
+let wallpaper;
+let requestedURL;
+let wallpaperRevision = 0;
 const pending = new Map();
 let requestId = 0;
 
-function wallpaperRequest(action, image = null) {
+function canvasRequest(action, payload = {}) {
   return new Promise((resolve, reject) => {
     const id = ++requestId;
 
     const timer = setTimeout(() => {
       pending.delete(id);
-      reject(new Error('Wallpaper request timed out'));
+      reject(new Error('Canvas request timed out'));
     }, 10000);
 
     pending.set(id, { resolve, reject, timer });
 
     window.dispatchEvent(new CustomEvent('KairoHomeRequest', {
-      detail: { action, image, id }
+      detail: { ...payload, action, id }
     }));
   });
 }
@@ -44,13 +49,111 @@ window.addEventListener('KairoHomeResponse', event => {
   else request.reject(new Error(error));
 });
 
-async function restore() {
-  const exists = await wallpaperRequest('get');
+const presets = document.querySelector('#presets');
+const themeStatus = document.querySelector('#theme-status');
+let themeRevision = 0;
 
-  scene.src = exists
-    ? `moz-newtab-wallpaper://kairo/background.jpg?v=${Date.now()}`
-    : dusk;
+function buildPresets(palettes) {
+  for (const [name, colors] of Object.entries(palettes)) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'theme';
+    radio.value = name;
+    const preview = document.createElement('span');
+    preview.className = 'swatch';
+    preview.setAttribute('aria-hidden', 'true');
+    for (const [key, color] of Object.entries(colors)) {
+      label.style.setProperty(`--sample-${key}`, color);
+    }
+    label.append(radio, name, preview);
+    presets.append(label);
+    landscape.add(new Option(name, name));
+  }
+
 }
+
+async function syncTheme(theme) {
+  // Ignore replies superseded by a newer selection or pref notification.
+  const revision = ++themeRevision;
+  const root = document.documentElement;
+  try {
+    const { palettes, selected } = await (theme
+      ? canvasRequest('setTheme', { theme })
+      : canvasRequest('getTheme'));
+    if (revision !== themeRevision) return;
+    if (!presets.childElementCount) buildPresets(palettes);
+    for (const [key, color] of Object.entries(palettes[selected])) {
+      root.style.setProperty(`--${key}`, color);
+    }
+    activePalette = palettes[selected];
+    root.dataset.theme = selected;
+    if (wallpaper?.tint === 'auto') syncWallpaper();
+    paintWallpaper();
+    themeStatus.textContent = '';
+  } catch {
+    if (revision !== themeRevision) return;
+    themeStatus.textContent = 'Could not load or save this theme.';
+  }
+  for (const radio of presets.querySelectorAll('input')) {
+    radio.checked = radio.value === root.dataset.theme;
+  }
+}
+
+presets.addEventListener('change', event => syncTheme(event.target.value));
+window.addEventListener('KairoThemeChanged', () => syncTheme());
+syncTheme();
+
+// Only expose the selected image, and only after its pixels are ready.
+async function paintWallpaper() {
+  const theme = document.documentElement.dataset.theme;
+  if (!theme || !wallpaper) return;
+  drawGallery();
+  applyTint();
+  const name = currentArt;
+  const frame = wallpaper.frames[name] || [50,50,100];
+  showFrame(frame);
+  const url = name.startsWith('custom') ? importURL(name)
+    : new URL(`${name.toLowerCase()}.webp`, resources).href;
+  if (requestedURL === url) return;
+  requestedURL = url;
+  if (scene.src === url) return;
+  const next = new Image();
+  next.alt = '';
+  next.id = 'scene';
+  next.src = url;
+  try {
+    await next.decode();
+    if (requestedURL !== url || scene.src === url) return;
+    frameImage(next, wallpaper.frames[currentArt] || [50,50,100]);
+    scene.replaceWith(next);
+    if (gallery.closest('dialog').open) preview.src = url;
+    scene = next;
+    if (document.hidden) canvasRequest('ready').catch(() => {});
+  } catch {
+    if (requestedURL !== url) return;
+    requestedURL = null;
+    statusLine.textContent = 'Could not load this wallpaper.';
+  }
+}
+
+async function restore() {
+  const revision = ++wallpaperRevision;
+  const state = await canvasRequest('get');
+  if (revision !== wallpaperRevision) return;
+  wallpaper = state;
+  await paintWallpaper();
+}
+
+landscape.onchange = async () => {
+  try {
+    statusLine.textContent = '';
+    await canvasRequest('choose', { choice: landscape.value });
+  } catch {
+    statusLine.textContent = 'Unable to save wallpaper selection.';
+  }
+  syncWallpaper();
+};
 
 restore().catch(() => {
   statusLine.textContent = 'Wallpaper storage unavailable.';
@@ -58,19 +161,21 @@ restore().catch(() => {
 
 document.querySelector('#studio').onclick = () => {
   document.querySelector('dialog').showModal();
+  if (wallpaper && activePalette) drawGallery();
+  if (scene.src) preview.src = scene.src;
 };
 
 reset.onclick = async () => {
-  input.disabled = reset.disabled = true;
+  landscape.disabled = input.disabled = reset.disabled = true;
 
   try {
-    await wallpaperRequest('reset');
+    await canvasRequest('reset', {choice: currentArt});
     await restore();
-    statusLine.textContent = 'Kairo Dusk restored.';
+    statusLine.textContent = 'Theme wallpaper restored.';
   } catch {
     statusLine.textContent = 'Unable to reset wallpaper.';
   } finally {
-    input.disabled = reset.disabled = false;
+    landscape.disabled = input.disabled = reset.disabled = false;
   }
 };
 
@@ -79,6 +184,10 @@ input.onchange = async () => {
   if (!file) return;
 
   input.value = '';
+  if (Object.keys(wallpaper?.library || {}).length >= 12) {
+    statusLine.textContent = 'Library full. Remove an import before adding another.';
+    return;
+  }
 
   if (file.size > 12 * 1024 ** 2 ||
       !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
@@ -86,7 +195,7 @@ input.onchange = async () => {
     return;
   }
 
-  input.disabled = reset.disabled = true;
+  landscape.disabled = input.disabled = reset.disabled = true;
   statusLine.textContent = 'Saving wallpaper...';
 
   let bitmap;
@@ -109,7 +218,7 @@ input.onchange = async () => {
 
     const data = canvas.toDataURL('image/jpeg', .86);
 
-    await wallpaperRequest('save', data);
+    await canvasRequest('save', { image: data, seed: sampleSeed(bitmap) });
     await restore();
 
     statusLine.textContent = 'Background saved locally.';
@@ -117,7 +226,7 @@ input.onchange = async () => {
     statusLine.textContent = 'Could not save wallpaper.';
   } finally {
     bitmap?.close();
-    input.disabled = reset.disabled = false;
+    landscape.disabled = input.disabled = reset.disabled = false;
   }
 };
 
@@ -133,16 +242,11 @@ window.addEventListener(
   syncWallpaper
 );
 
-// Refresh preloaded and previously hidden tabs.
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    syncWallpaper();
-  }
-});
-
+// Live actors update hidden tabs. Only re-query after a back/forward cache restore.
 window.addEventListener('pageshow', event => {
   if (event.persisted) {
     syncWallpaper();
+    syncTheme();
   }
 });
 

@@ -1,4 +1,4 @@
-/* Kairo Browser - Midnight branding */
+/* Kyora - Midnight branding */
 
 @media not ((prefers-contrast) and (prefers-color-scheme: light)) {
   #aboutDialogContainer {
@@ -25,3 +25,6 @@
 #bottomBox {
   padding: 15px 10px;
 }
+#kyora-credit {margin:0 0 14px; font-size:13px; line-height:1.5}
+#kyora-credit span {display:block}
+#kyora-credit span:last-child {font-size:16px; font-weight:600}

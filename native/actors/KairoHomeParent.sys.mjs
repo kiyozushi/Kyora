@@ -1,6 +1,50 @@
+const THEME_PREF = "kairo.canvas.theme";
+const WALL_PREF = "kairo.canvas.wallpaper";
+const DEFAULT_THEME = "Midnight";
+let palettePromise;
+
+async function readThemes() {
+  palettePromise ??= fetch("chrome://branding/content/kairo-home/themes.json")
+    .then(response => response.json());
+  return palettePromise;
+}
+
+const SLOTS = Array.from({length: 12}, (_, i) => `custom${i || ""}`);
+const FRAME = "kairo.canvas.frame.";
+const TINT = "kairo.canvas.tint";
+const ACCENT = "kairo.canvas.accent";
+const isHex = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+let seedsPromise;
+
+async function updateAccent() {
+  const tint = Services.prefs.getStringPref(TINT, "preset");
+  let accent = isHex(tint) ? tint : "";
+  if (tint === "auto") {
+    seedsPromise ??= fetch("chrome://branding/content/kairo-home/seeds.json").then(r => r.json());
+    const seeds = await seedsPromise;
+    const choice = Services.prefs.getStringPref(WALL_PREF, "theme");
+    const key = choice === "theme" ? Services.prefs.getStringPref(THEME_PREF, DEFAULT_THEME) : choice;
+    const seed = SLOTS.includes(key) ? Services.prefs.getStringPref(`kairo.canvas.seed.${key}`, "") : seeds[key];
+    if (isHex(seed)) {
+      const channels = seed.slice(1).match(/../g).map(n => parseInt(n, 16));
+      // Lift dark samples for controls on the dark browser chrome.
+      const lift = Math.max(0, (168 - Math.max(...channels)) / 180);
+      accent = "#" + channels.map(n => Math.round(n + (255-n)*lift).toString(16).padStart(2,"0")).join("");
+    }
+  }
+  if (Services.prefs.getStringPref(ACCENT, "") !== accent) Services.prefs.setStringPref(ACCENT, accent);
+  return { tint, accent };
+}
+
 let wallpaperQueue = Promise.resolve();
 export class KairoHomeParent extends JSWindowActorParent {
   actorCreated() {
+    this._themeObserver = () => {
+      if (!this.browsingContext?.parent && !this.browsingContext?.usePrivateBrowsing) {
+        this.sendAsyncMessage("KairoHome:ThemeChanged");
+      }
+    };
+    Services.prefs.addObserver(THEME_PREF, this._themeObserver);
     this._wallpaperObserver = () => {
       try {
         if (this.browsingContext.usePrivateBrowsing ||
@@ -21,6 +65,10 @@ export class KairoHomeParent extends JSWindowActorParent {
   }
 
   didDestroy() {
+    if (this._themeObserver) {
+      Services.prefs.removeObserver(THEME_PREF, this._themeObserver);
+      this._themeObserver = null;
+    }
     if (this._wallpaperObserver) {
       Services.obs.removeObserver(
         this._wallpaperObserver,
@@ -30,15 +78,6 @@ export class KairoHomeParent extends JSWindowActorParent {
     }
   }
   receiveMessage(message) {
-  const operation = wallpaperQueue.then(
-    () => this.handleWallpaperMessage(message)
-  );
-
-  wallpaperQueue = operation.catch(() => {});
-  return operation;
-}
-
-async handleWallpaperMessage(message) {
     const uri = this.manager.documentURI?.spec;
 
     if (!["about:home", "about:newtab"].includes(uri)) {
@@ -47,54 +86,129 @@ async handleWallpaperMessage(message) {
 
     if (this.browsingContext.parent ||
         this.browsingContext.usePrivateBrowsing) {
-      throw new Error("Wallpaper storage unavailable");
+      throw new Error("Kairo storage unavailable");
     }
 
+    // A layer for an empty document is not a ready Home page. Warm only the
+    // existing preload, after its wallpaper decodes; never activate a tab.
+    if (message.name === "KairoHome:Ready") {
+      const browser = this.browsingContext.embedderElement;
+      if (uri === "about:newtab" && browser?.getAttribute("preloadedState") === "preloaded" &&
+          browser.remoteType === "privilegedabout" && this.manager === this.browsingContext.currentWindowGlobal) {
+        browser.renderLayers = true;
+      }
+      return true;
+    }
+    if (message.name === "KairoHome:GetTheme" || message.name === "KairoHome:SetTheme") {
+      return this.handleTheme(message);
+    }
+    const operation = wallpaperQueue.then(() => this.handleWallpaperMessage(message));
+    wallpaperQueue = operation.catch(() => {});
+    return operation;
+  }
+
+  async handleTheme({ name, data }) {
+    const palettes = await readThemes();
+    if (name === "KairoHome:SetTheme") {
+      if (typeof data !== "string" || !Object.hasOwn(palettes, data)) {
+        throw new Error("Invalid Kairo theme");
+      }
+      Services.prefs.setStringPref(THEME_PREF, data);
+      await updateAccent();
+    }
+    const selected = Services.prefs.getStringPref(THEME_PREF, DEFAULT_THEME);
+    return { palettes, selected: Object.hasOwn(palettes, selected) ? selected : DEFAULT_THEME };
+  }
+
+  async handleWallpaperMessage(message) {
     const directory = PathUtils.join(
       PathUtils.profileDir, "wallpaper", "kairo"
     );
 
-    const path = PathUtils.join(directory, "background.jpg");
-
+    // Map only internal slot IDs to paths; the first retains legacy imports.
+    const file = key => PathUtils.join(directory, `background${SLOTS.indexOf(key) || ""}.jpg`);
+    const keys = [...Object.keys(await readThemes()), ...SLOTS];
+    const changed = async () => {
+      await updateAccent();
+      Services.obs.notifyObservers(null, "kairo-wallpaper-changed");
+      return true;
+    };
     switch (message.name) {
-      case "KairoHome:GetWallpaper":
-        return await IOUtils.exists(path);
-
-      case "KairoHome:SaveWallpaper": {
-        const bytes = message.data;
-
-        if (!(bytes instanceof Uint8Array) ||
-            bytes.length < 4 ||
-            bytes.length > 12 * 1024 ** 2 ||
-            bytes[0] !== 0xff ||
-            bytes[1] !== 0xd8 ||
-            bytes[2] !== 0xff) {
-          throw new Error("Invalid wallpaper");
+      case "KairoHome:GetWallpaper": {
+        const library = {};
+        if (await IOUtils.exists(directory)) {
+          const files = new Set(await IOUtils.getChildren(directory));
+          for (const key of SLOTS) {
+            if (files.has(file(key))) library[key] = (await IOUtils.stat(file(key))).lastModified;
+          }
         }
-
-        await IOUtils.makeDirectory(directory, {
-          ignoreExisting: true,
-          createAncestors: true,
-        });
-
-        await IOUtils.write(path, bytes, {
-          tmpPath: `${path}.tmp`,
-        });
-
-        Services.obs.notifyObservers(null, "kairo-wallpaper-changed");
-
-        return true;
+        if (library.custom && !Services.prefs.prefHasUserValue(WALL_PREF)) {
+          Services.prefs.setStringPref(WALL_PREF, "custom");
+        }
+        let choice = Services.prefs.getStringPref(WALL_PREF, "theme");
+        if (choice !== "theme" && !keys.includes(choice)) {
+          choice = "theme";
+          Services.prefs.setStringPref(WALL_PREF, choice);
+        }
+        const frames = {};
+        for (const key of keys) {
+          const raw = Services.prefs.getStringPref(FRAME + key, "");
+          if (raw) {
+            try { frames[key] = JSON.parse(raw); } catch { /* Use centred defaults. */ }
+          }
+        }
+        return { choice, library, frames, ...await updateAccent() };
       }
-
-      case "KairoHome:ResetWallpaper":
-        await IOUtils.remove(path, {
-          ignoreAbsent: true,
-        });
-
-        Services.obs.notifyObservers(null, "kairo-wallpaper-changed");
-
-        return true;
-
+      case "KairoHome:Frame": {
+        const { key, frame } = message.data;
+        if (!keys.includes(key) || !Array.isArray(frame) || frame.length !== 3 ||
+            !frame.every((n,i) => Number.isInteger(n) && (i === 2 ? n >= 100 && n <= 250 : n >= 0 && n <= 100))) {
+          throw new Error("Invalid frame");
+        }
+        Services.prefs.setStringPref(FRAME + key, JSON.stringify(frame));
+        return changed();
+      }
+      case "KairoHome:Tint": {
+        const tint = message.data;
+        if (!isHex(tint) && !["auto", "preset"].includes(tint)) throw new Error("Invalid tint");
+        Services.prefs.setStringPref(TINT, tint);
+        return changed();
+      }
+      case "KairoHome:ChooseWallpaper": {
+        const choice = message.data;
+        if (choice !== "theme" && (!keys.includes(choice) ||
+            (SLOTS.includes(choice) && !await IOUtils.exists(file(choice))))) {
+          throw new Error("Invalid wallpaper choice");
+        }
+        Services.prefs.setStringPref(WALL_PREF, choice);
+        return changed();
+      }
+      case "KairoHome:SaveWallpaper": {
+        const { bytes, seed } = message.data;
+        if (!isHex(seed) || !(bytes instanceof Uint8Array) || bytes.length > 12 * 1024 ** 2 ||
+            bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255 ||
+            bytes.at(-2) !== 255 || bytes.at(-1) !== 217) throw new Error("Invalid wallpaper");
+        await IOUtils.makeDirectory(directory, { ignoreExisting: true, createAncestors: true });
+        const files = new Set(await IOUtils.getChildren(directory));
+        const key = SLOTS.find(slot => !files.has(file(slot)));
+        if (!key) throw new Error("Gallery full");
+        const path = file(key);
+        await IOUtils.write(path, bytes, { tmpPath: `${path}.tmp`, noOverwrite: true });
+        Services.prefs.setStringPref(`kairo.canvas.seed.${key}`, seed);
+        Services.prefs.setStringPref(WALL_PREF, key);
+        return changed();
+      }
+      case "KairoHome:ResetWallpaper": {
+        const key = message.data;
+        if (!SLOTS.includes(key) || key !== Services.prefs.getStringPref(WALL_PREF, "theme")) {
+          throw new Error("Select an imported image first");
+        }
+        await IOUtils.remove(file(key), { ignoreAbsent: true });
+        Services.prefs.clearUserPref(FRAME + key);
+        Services.prefs.clearUserPref(`kairo.canvas.seed.${key}`);
+        Services.prefs.setStringPref(WALL_PREF, "theme");
+        return changed();
+      }
       default:
         throw new Error("Unknown Kairo Home message");
     }

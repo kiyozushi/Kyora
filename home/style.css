@@ -1,25 +1,33 @@
+/* Native Canvas supplies these properties from themes.json. */
+:root {
+  --accent: #b4a1ff;
+  --surface: #14141f;
+  --line: #343349;
+  --focus: color-mix(in srgb, var(--accent) 65%, white);
+  --hover: color-mix(in srgb, var(--surface), var(--accent) 16%);
+}
 * {box-sizing:border-box}
-body {margin:0; min-height:100dvh; display:grid; place-items:center; background:#0d0e14; color:#faf8ff; font:15px 'Space Grotesk','Noto Sans',sans-serif; color-scheme:dark}
+body {margin:0; min-height:100dvh; display:grid; place-items:center; background:#0d0d14; color:#f4f4f5; font:15px 'Space Grotesk','Noto Sans',sans-serif; color-scheme:dark}
 #scene {position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2}
-body::before {content:''; position:fixed; inset:0; z-index:-1; background:linear-gradient(#06051855,transparent 24%),radial-gradient(ellipse at center,#08081948,transparent 72%)}
+body::before {content:''; position:fixed; inset:0; z-index:-1; background:linear-gradient(#06051855,transparent 24%),radial-gradient(ellipse at center,#0808197a,transparent 72%)}
 header,form,strong,button {display:flex; align-items:center; justify-content:space-between; gap:10px}
 header {position:fixed; top:0; width:100%; padding:clamp(16px,3vw,40px)}
 strong {font-size:19px; letter-spacing:.025em; text-shadow:0 1px 8px #000}
-svg {color:#b4a1ff}
+svg {color:var(--focus)}
 main {text-align:center; margin-bottom:10vh; text-shadow:0 2px 20px #080818aa,0 1px 4px #0007}
 time {font-size:clamp(74px,10vw,148px); font-weight:300; letter-spacing:-.065em; line-height:1.22; font-variant-numeric:tabular-nums}
 #date {font-size:clamp(15px,1.25vw,21px); letter-spacing:.06em}
-button,input::file-selector-button {border:1px solid #ffffff28; background:#12121fee; color:inherit; font:inherit; cursor:pointer; padding:11px 16px; border-radius:14px}
-button:hover,input::file-selector-button:hover {background:#332e4d}
-:focus-visible {outline:2px solid #b4a1ff; outline-offset:3px}
-dialog {width:min(380px,94vw); background:#10111b; border:1px solid #ffffff28; color:inherit; padding:24px; border-radius:22px; box-shadow:0 24px 70px #0005}
+button,input::file-selector-button {border:1px solid var(--line); background:var(--surface); color:inherit; font:inherit; cursor:pointer; padding:11px 16px; border-radius:14px}
+button:hover,input::file-selector-button:hover {background:var(--hover)}
+:focus-visible {outline:2px solid var(--focus); outline-offset:3px}
+dialog {width:min(900px,94vw); max-height:92dvh; overflow:auto; background:var(--surface); border:1px solid var(--line); color:inherit; padding:24px; border-radius:22px; box-shadow:0 24px 70px #0005}
 dialog::backdrop {background:#09081644}
 form {margin-bottom:22px} h2 {font-size:20px; margin:0}
-label,#reset {color:#c6baff} p {color:#c1bfce; line-height:1.55; font-size:14px} input {width:100%}
-input::file-selector-button {background:#b4a1ff; color:#0d0e14; margin-right:12px}
+label,#reset {color:var(--focus)} p {color:#c1bfce; line-height:1.55; font-size:14px} input {width:100%}
+input::file-selector-button {background:var(--focus); color:#0d0d14; margin-right:12px}
 input::file-selector-button:hover {color:white} #status {min-height:24px}
 
-/* Kairo Home Search */
+/* Kyora Home Search */
 
 #search-form {
   display: flex;
@@ -30,9 +38,9 @@ input::file-selector-button:hover {color:white} #status {min-height:24px}
   margin: 32px auto 0;
   padding: 8px 12px 8px 20px;
 
-  background: #14141fc9;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
   backdrop-filter: blur(24px);
-  border: 1px solid #b4a1ff40;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
   border-radius: 20px;
 
   box-shadow: 0 8px 32px #08081840;
@@ -40,8 +48,9 @@ input::file-selector-button:hover {color:white} #status {min-height:24px}
 }
 
 #search-form:focus-within {
-  border-color: #b4a1ff;
-  box-shadow: 0 0 24px #b4a1ff30;
+  border-color: var(--focus);
+  outline:2px solid var(--focus); outline-offset:2px;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 #search-input {
@@ -50,7 +59,7 @@ input::file-selector-button:hover {color:white} #status {min-height:24px}
   background: transparent;
   border: none;
   outline: none;
-  color: #faf8ff;
+  color: #f4f4f5;
   font: inherit;
   font-size: 16px;
   padding: 8px 0;
@@ -75,9 +84,83 @@ input::file-selector-button:hover {color:white} #status {min-height:24px}
 }
 
 #search-form button:hover {
-  background: #b4a1ff20;
+  background: var(--hover);
 }
 
 #search-form > svg {
   flex-shrink: 0;
 }
+#themes {border:0; margin:0 0 22px; padding:0; min-width:0}
+#themes legend {padding:0; margin-bottom:10px; color:var(--focus)}
+#presets {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(106px,100%),1fr)); gap:10px}
+#presets label {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  align-items:center;
+  gap:9px;
+  padding:9px;
+  color:#f4f4f5;
+  background:var(--sample-surface);
+  border:1px solid var(--sample-line);
+  border-radius:13px;
+  cursor:pointer;
+}
+#presets input {width:16px; height:16px; margin:0; accent-color:var(--sample-accent)}
+#presets label:hover {border-color:var(--sample-accent)}
+#presets label:has(:checked) {box-shadow:inset 0 0 0 2px var(--sample-accent)}
+#presets label:has(:focus-visible) {outline:2px solid var(--focus); outline-offset:2px}
+.swatch {
+  grid-column:1/-1;
+  height:12px;
+  border-radius:5px;
+  background:linear-gradient(100deg,var(--sample-accent) 53%,var(--sample-accent2) 53% 81%,var(--sample-line) 81%);
+}
+#theme-status:empty {display:none}
+#studio svg, #search-form > svg {color:var(--accent)}
+#search-form button svg {color:var(--accent2, var(--focus))}
+@media (forced-colors:active) {
+  #presets label:has(:checked) {border-color:Highlight}
+  .swatch {forced-color-adjust:none}
+}
+#scene:not([src]), #reset[hidden] {display:none}
+#landscape {display:block; width:100%; margin:8px 0 18px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--hover); color:inherit; font:inherit}
+#status:empty {display:none}
+#reset {margin-top:12px}
+.columns {display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:28px}
+.columns section {min-width:0}
+.colour-row,.colour-row label,.row {display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap}
+.colour-row {border-block:1px solid var(--line); padding:12px 0; margin:0 0 18px; font-size:14px}
+.colour-row input {width:auto; accent-color:var(--accent)}
+#picker {background:none; width:32px; border:0; padding:0}
+.row strong {font-size:16px}
+.row button,.colour-row button,#reset {font-size:13px; padding:7px 10px; border-radius:10px}
+#gallery {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; max-height:275px; overflow:auto; padding:4px}
+#gallery button {position:relative; display:block; overflow:hidden; padding:0; border-radius:10px; aspect-ratio:1.69; width:100%}
+#gallery button[aria-pressed=true] {outline:2px solid var(--accent); outline-offset:1px}
+#gallery img,#preview img {width:100%; height:100%; object-fit:cover; display:block}
+#gallery span {position:absolute; inset:auto 0 0; background:linear-gradient(transparent,#060411ee); padding:18px 7px 5px; font-size:12px; text-align:left; color:white}
+#preview {position:relative; aspect-ratio:16/9; overflow:hidden; border-radius:14px; background:#0d0d14; margin-bottom:16px}
+#preview span {position:absolute; inset:0; display:grid; place-items:center; font-size:40px; letter-spacing:-2px; color:white; text-shadow:0 2px 12px #0009}
+.axis {display:grid; align-items:center; grid-template-columns:80px 1fr 48px; gap:8px; font-size:14px; margin:12px 0}
+.axis input {accent-color:var(--accent); min-width:0; margin:0}
+.axis output {text-align:right; font-variant-numeric:tabular-nums; color:#eee}
+.axis:has(#zoom) {margin-bottom:22px}
+@media(max-width:740px){.columns {grid-template-columns:minmax(0,1fr)} #preview {max-width:380px}}
+@media(min-width:741px) and (max-height:825px) {
+  dialog {padding:18px 22px}
+  dialog form,#themes {margin-bottom:12px}
+  #gallery {max-height:162px}
+  #gallery button {aspect-ratio:1.95}
+  #preview {max-height:29vh}
+  .colour-row {margin-bottom:12px; padding:8px 0}
+  #landscape {margin:6px 0 10px}
+  .axis {margin:10px 0}
+  .axis:has(#zoom) {margin-bottom:15px}
+  dialog p {margin:8px 0}
+}
+.wordmark {filter:drop-shadow(0 1px 5px #08081980)}
+#signature {position:fixed; bottom:clamp(16px,3.4vh,40px); text-align:center; font-size:13px; line-height:1.55; text-shadow:0 1px 5px #080819,0 1px 12px #080819}
+#signature span {display:block}
+#signature span:first-child {font-size:12px; color:#eeeafc}
+#signature span:last-child {font-weight:600; letter-spacing:.02em}
+@media(max-height:480px) {#signature {display:none}}

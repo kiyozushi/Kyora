@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en" data-kairo-home><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kairo Home</title><link rel="icon" type="image/svg+xml" href="orbit.svg"><link rel="stylesheet" href="style.css">
+<title>Kyora Home</title><link rel="icon" type="image/svg+xml" href="orbit.svg"><link rel="stylesheet" href="style.css">
 <body>
-<img id="scene" src="dusk.svg" alt="">
-<header><strong><img src="orbit.svg" width="28" height="28" alt="">Kairo</strong>
+<img id="scene" alt="">
+<header><strong><img src="orbit.svg" width="28" height="28" alt=""><img class="wordmark" src="kyora.svg" alt="Kyora" width="81" height="28"></strong>
 <button id="studio"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 7h5m4 0h9M3 17h10m4 0h4M8 4h4v6H8zM13 14h4v6h-4z"/></svg>Studio</button></header>
 <main>
   <time></time>
@@ -34,9 +34,24 @@
     </button>
   </form>
 </main>
+<footer id="signature"><span>designed by kiyozushi</span><span>Your browser, Your way.</span></footer>
 <dialog aria-labelledby="title"><form method="dialog"><h2 id="title">Canvas Studio</h2><button aria-label="Close">×</button></form>
-<label for="wallpaper">Background image</label>
-<p>Choose a PNG, JPEG or WebP up to 12 MiB. A resized copy stays in this browser profile.</p>
+<div class="columns"><section>
+<fieldset id="themes"><legend>Theme</legend><div id="presets"></div><p id="theme-status" role="status"></p></fieldset>
+<div class="colour-row"><label><input id="auto" type="checkbox"> Wallpaper colours</label>
+<label>Accent <input type="color" id="picker"></label><button type="button" id="original">Reset</button></div>
+<label for="landscape">Wallpaper</label>
+<select id="landscape"><option value="theme">Match current theme</option></select>
+<div id="gallery" aria-label="Wallpaper gallery"></div>
+</section><section>
+<div id="preview"><img alt=""><span aria-hidden="true"></span></div>
+<div class="row"><strong>Framing</strong><button id="recenter">Reset position</button></div>
+<label class="axis">Horizontal<input id="panX" type="range" value="50" min="0" max="100"><output></output></label>
+<label class="axis">Vertical<input id="panY" type="range" value="50" min="0" max="100"><output></output></label>
+<label class="axis">Zoom<input id="zoom" type="range" value="100" min="100" max="250"><output></output></label>
+<label for="wallpaper">Import an image</label>
+<p>PNG, JPEG or WebP · up to 12 MiB<br>Up to 12 images, saved only in this profile.</p>
 <input id="wallpaper" type="file" accept="image/png,image/jpeg,image/webp">
-<p id="status" role="status"></p><button id="reset">Restore Kairo Dusk</button></dialog>
-<script src="home.js"></script></body></html>
+<p id="status" role="status"></p><button id="reset" hidden>Remove selected image</button>
+</section></div></dialog>
+<script src="studio.js"></script><script src="home.js"></script></body></html>

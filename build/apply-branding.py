@@ -19,23 +19,25 @@ config = target / "configure.sh"
 text = config.read_text()
 text = re.sub(
     r'^MOZ_APP_DISPLAYNAME=.*$',
-    'MOZ_APP_DISPLAYNAME="Kairo Browser"',
+    'MOZ_APP_DISPLAYNAME="Kyora"',
     text,
     flags=re.M,
 )
-config.write_text(text)
+if config.read_text() != text:
+    config.write_text(text)
 
 # Replace localised product names.
 for name in ("brand.ftl", "brand.properties"):
     path = target / "locales/en-US" / name
-    text = path.read_text()
+    # Always derive the names from upstream, including on existing builds.
+    text = (branding / "nightly/locales/en-US" / name).read_text()
 
     lines = []
     for line in text.splitlines():
         if not line.startswith("#") and "=" in line:
-            line = line.replace("Firefox Nightly", "Kairo Browser")
-            line = line.replace("Nightly", "Kairo")
-            line = line.replace("Firefox", "Kairo Browser")
+            line = line.replace("Firefox Nightly", "Kyora")
+            line = line.replace("Nightly", "Kyora")
+            line = line.replace("Firefox", "Kyora")
         lines.append(line)
 
     path.write_text("\n".join(lines) + "\n")
@@ -65,18 +67,18 @@ for name, size in (
         content / name,
     )
 
-print("Kairo native branding applied.")
+print("Kyora native branding applied.")
 print(f"Branding directory: {target}")
 
-# Install Kairo wordmarks and Midnight styling.
+# Install Kyora wordmarks and Midnight styling.
 for original, destination in (
-    ("kairo-wordmark.svg", "firefox-wordmark.svg"),
-    ("kairo-about-wordmark.svg", "about-wordmark.svg"),
+    ("kyora-wordmark.svg", "firefox-wordmark.svg"),
+    ("kyora-about-wordmark.svg", "about-wordmark.svg"),
     ("aboutDialog.css", "aboutDialog.css"),
 ):
     shutil.copy2(assets / original, content / destination)
 
-print("Kairo wordmarks and Midnight styling applied.")
+print("Kyora wordmarks and Midnight styling applied.")
 
 # Remove inherited Firefox startup promotional pages.
 prefs = target / "pref/firefox-branding.js"

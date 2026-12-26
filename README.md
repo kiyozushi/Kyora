@@ -1,30 +1,67 @@
-# Kairo Browser · development
+# Kyora · native development
 
-The first component is Kairo Home, a Firefox new-tab WebExtension. This is not yet a compiled Firefox fork. `design/Canvas.html` remains a standalone interaction study, not browser chrome.
+designed by kiyozushi<br>
+Your browser, Your way.
 
-## Run locally
+Kyora is the Firefox-based browser in the Kairo ecosystem. The development paths, browser/branding/kairo directory and kairo.canvas preferences retain their original identifiers for compatibility.
 
-Use desktop Firefox 142+, Node with npm and Python 3. On a fresh checkout run `npm ci --ignore-scripts`, then `./kairo-dev`. Wait for the temporary extension installation and press Ctrl+T. Close the development browser when done. Do not use this debug profile for sensitive browsing. It lives in `.dev-profile/`, outside the packaged extension. Never publish that directory.
+Select a palette in **Home → Studio → Theme**. The profile pref `kairo.canvas.theme` defaults to Midnight. Home uses the native actors, while browser and About windows use a generated privileged stylesheet with live `-moz-pref` rules. No theme stylesheet is injected into web content. Private windows and forced colour modes keep native browser styling.
 
-Studio accepts JPEG, PNG or WebP up to 12 MiB. The browser stores a scaled JPEG in extension local storage, not in the source tree. Temporary add-on removal, a profile reset or clearing storage may erase the selection. The original `home/dusk.svg` is bundled. No external services are used by Home.
+## Existing native build
 
-## Check
+Run only the apply scripts relevant to your changes. For changes to `home/themes.json`, regenerate **both** Home and browser chrome. `native/chrome.css` contains the shared browser rules. Do not change the generated Firefox files directly.
 
-- `npm test`: launches headless Firefox with a disposable profile. Only this test process enables Marionette system access to inspect the extension page; it loads local fixtures only.
-- `npm run lint`: web-ext validation.
-- `./node_modules/.bin/web-ext build -s home`: unsigned development archive.
+```fish
+./.local-tools/node --check home/home.js
+python3 build/apply-home.py
+python3 build/apply-canvas.py
+python3 build/apply-chrome.py
+./build/mach build faster
+python3 tests/firefox.py
+```
 
-## Native Firefox baseline (separate from the extension)
+Quit the previous development instance before launching with the same profile. Use the wrapper below: `build faster` does not change the Gecko build ID, so `build/mach run` asks Gecko to refresh its startup caches on each development launch. Running the binary directly bypasses this safeguard. No profile reset or full rebuild is needed.
 
-Mozilla release **162.0.2**, source revision `b9752a64d66f3a56ba7c6ae2811da23650f41a50` from the release tarball. `build/firefox.sha512` pins the source. This is a snapshot without upstream Git history; keep Kairo changes as separate patches. The local `.firefox/` tree is ignored. This baseline has no Kairo branding or automatic upstream updates; use it only for development.
+```fish
+mkdir -p .firefox/kairo-profile
+./build/mach run -- -no-remote -profile "$PWD/.firefox/kairo-profile"
+```
+
+`tests/firefox.py` launches the compiled browser with a disposable profile, enabling Marionette system access only for those child processes. It deliberately submits an invalid preset to check rejection. The old `./kairo-dev` WebExtension launcher cannot exercise native actors or browser chrome.
+
+## Windows x64 · experimental source build, not yet verified on Windows
+
+Use Windows 10/11 x64, at least 40 GB free, and the [MozillaBuild shell](https://firefox-source-docs.mozilla.org/setup/windows_build.html). Clone to a short path without spaces, such as `C:/Kyora`. From the repository root in MozillaBuild:
+
+```bash
+mkdir -p .firefox
+curl -fL https://archive.mozilla.org/pub/firefox/releases/162.0.2/source/firefox-162.0.2.source.tar.xz -o .firefox/firefox-162.0.2.source.tar.xz
+python3 build/windows.py prepare
+python3 build/windows.py build
+python3 build/windows.py test
+python3 build/windows.py run
+```
+
+Prepare verifies the pinned SHA-512, extracts a fresh source tree and runs Mozilla's interactive bootstrap. Review any toolchain installation prompts. Use build, test and run for subsequent iterations. The Windows object tree and profile are separate from Linux. `python3 tests/platforms.py` checks inputs only. Do not distribute builds until native testing, update isolation, licensing and signing have been reviewed.
+
+## Initial native setup
+
+Mozilla release **162.0.2**, source revision `b9752a64d66f3a56ba7c6ae2811da23650f41a50` from the release tarball. `build/firefox.sha512` pins the source. This is a snapshot without upstream Git history; keep Kairo changes as separate patches. The local `.firefox/` tree is ignored. This development build has not been audited for public distribution or automatic updates.
 
 On x86_64 Arch with Clang/LLVM/LLD 23, Rust/Cargo, Node, Python 3, GTK3, standard desktop build dependencies, curl and bsdtar:
 
 ```fish
 ./build/prepare
+python3 build/apply-branding.py
+python3 build/apply-home.py
+python3 build/enable-home.py
+python3 build/apply-canvas.py
+python3 build/apply-chrome.py
 ./build/mach configure
 nice -n 12 ./build/mach build -j4 2>&1 | tee .firefox/build.log
 ```
+
+Canvas Studio matches the wallpaper to the theme by default. Choose one of the six landscapes or your imported image to pin it independently. Switching presets does not delete the imported copy. `python3 artwork/landscapes.py` (Pillow and NumPy) regenerates the six bundled WebPs and a local contact sheet in `.firefox/`. Run `python3 artwork/tiles.py` (Pillow 12.1+) for gallery previews and palette seeds. Canvas Studio stores up to 12 imports locally and remembers zoom and position for each landscape. Wallpaper colours sample the selected image; Accent overrides the seed, and Reset returns to the preset. `python3 tests/tab_frames.py` uses Firefox profiler screenshots in a temporary profile to check for placeholder flashes. After regenerating artwork, run `python3 build/apply-home.py` and `./build/mach build faster`.
 
 Do not run a second build against the same object tree. `./build/prepare --check` verifies cached archives and probes the local WASI toolchain without re-extracting packages. `build/arch.lock` pins Arch package digests for NASM, cbindgen and the WASI tools. The wrapper points Mach at these local tools, Mozilla state and object directory `.firefox/obj-162.0.2`. Browser tests and debug symbols are omitted in this development configuration, not sandboxing. To check a completed build:
 
@@ -33,5 +70,3 @@ Do not run a second build against the same object tree. `./build/prepare --check
 mkdir -p .firefox/native-profile
 .firefox/obj-162.0.2/dist/bin/firefox -no-remote -profile "$PWD/.firefox/native-profile" about:blank
 ```
-
-Next: verify the unmodified binary, then integrate Home and implement the floating controls in native browser chrome. Do not draw simulated browser security UI over web content.

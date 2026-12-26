@@ -9,6 +9,11 @@ export WASM_CC="clang -resource-dir=$work/tools/usr/lib/clang/23"
 export WASM_CXX="clang++ -resource-dir=$work/tools/usr/lib/clang/23"
 export CARGO_HOME="$work/cargo" MACH_TELEMETRY_NO_SUBMIT=1
 unset PYTHONPATH PYTHONHOME PYTHONPYCACHEPREFIX VIRTUAL_ENV
+# Frontend-only rebuilds keep Gecko's build ID. Don't reuse cached chrome
+# documents and actor bytecode from a previous development run.
+if [ "${1:-}" = run ]; then
+  export MOZ_PURGE_CACHES=1
+fi
 mkdir -p "$MOZBUILD_STATE_PATH" "$CARGO_HOME"
 cd "$work/firefox-162.0.2"
 exec /usr/bin/python3 ./mach "$@"

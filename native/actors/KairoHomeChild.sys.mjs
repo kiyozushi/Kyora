@@ -1,4 +1,14 @@
 export class KairoHomeChild extends JSWindowActorChild {
+  receiveMessage({ name }) {
+    const win = this.contentWindow;
+    if (!win || !this.document?.documentElement?.hasAttribute("data-kairo-home")) return;
+    if (name === "KairoHome:ThemeChanged") {
+      win.dispatchEvent(new win.Event("KairoThemeChanged"));
+    } else if (name === "KairoHome:WallpaperChanged") {
+      win.dispatchEvent(new win.Event("KairoWallpaperChanged"));
+    }
+  }
+
   async handleEvent(event) {
     const doc = this.document;
 
@@ -14,6 +24,12 @@ export class KairoHomeChild extends JSWindowActorChild {
     const { action, id } = detail;
 
     const messages = {
+      getTheme: "KairoHome:GetTheme",
+      setTheme: "KairoHome:SetTheme",
+      ready: "KairoHome:Ready",
+      frame: "KairoHome:Frame",
+      tint: "KairoHome:Tint",
+      choose: "KairoHome:ChooseWallpaper",
       get: "KairoHome:GetWallpaper",
       save: "KairoHome:SaveWallpaper",
       reset: "KairoHome:ResetWallpaper",
@@ -24,8 +40,11 @@ export class KairoHomeChild extends JSWindowActorChild {
     let result;
 
     try {
-      let data = null;
+      let data = action === "setTheme" ? detail.theme : null;
 
+      if (action === "choose" || action === "reset") data = detail.choice;
+      if (action === "frame") data = { key: detail.key, frame: detail.frame };
+      if (action === "tint") data = detail.tint;
       if (action === "save") {
         const image = detail.image;
 
@@ -37,9 +56,7 @@ export class KairoHomeChild extends JSWindowActorChild {
 
         const decoded = atob(image.split(",")[1]);
 
-        data = Uint8Array.from(
-          decoded, char => char.charCodeAt(0)
-        );
+        data = { bytes: Uint8Array.from(decoded, char => char.charCodeAt(0)), seed: detail.seed };
       }
 
       const value = await this.sendQuery(
@@ -52,7 +69,7 @@ export class KairoHomeChild extends JSWindowActorChild {
       result = {
         id,
         ok: false,
-        error: "Wallpaper operation failed."
+        error: "Canvas Studio operation failed."
       };
     }
 
