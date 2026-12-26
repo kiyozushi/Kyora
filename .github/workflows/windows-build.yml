@@ -28,6 +28,17 @@ jobs:
             throw "MozillaBuild installation failed"
           }
 
+      - name: Check 7-Zip availability
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:ProgramFiles '7-Zip\7z.exe'
+          if (!(Test-Path $exe)) {
+            choco install 7zip -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw '7-Zip installation failed' }
+          }
+          if (!(Test-Path $exe)) { throw "Missing $exe" }
+          Write-Host "Using $exe version $((Get-Item $exe).VersionInfo.FileVersion)"
+
       - name: Download Firefox source
         shell: pwsh
         run: |
@@ -39,7 +50,7 @@ jobs:
             throw "Source download failed"
           }
 
-      - name: Verify, extract and bootstrap Kyora
+      - name: Verify, extract with 7-Zip and bootstrap Kyora
         shell: pwsh
         run: |
           $env:MOZILLABUILD = "C:\mozilla-build"

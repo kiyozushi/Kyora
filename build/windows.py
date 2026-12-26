@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
+from windows_extract import extract
 
 root = Path(__file__).resolve().parents[1]
 work = root / '.firefox'
@@ -37,39 +37,7 @@ if action == 'prepare':
     if src.exists():
         raise SystemExit('Source already present; refusing to overwrite it.')
 
-    import shutil
-    import time
-    tar = Path(os.environ['SystemRoot']) / 'System32' / 'tar.exe'
-    print(f'Extracting via {tar} (PATH resolves to {shutil.which("tar.exe")})', flush=True)
-    with tempfile.TemporaryDirectory(dir=work) as tmp:
-        def progress():
-            free = shutil.disk_usage(tmp).free / (1024 ** 3)
-            print(f'Extraction: {count:,} entries reported, {free:.1f} GiB free', flush=True)
-
-        count = 0
-        last = time.monotonic()
-        progress()
-        with subprocess.Popen([str(tar), '-xvf', str(archive), '-C', tmp],
-                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, text=True, errors='replace') as proc:
-            try:
-                for line in proc.stdout:
-                    if line.startswith(('x ', src.name + '/')):
-                        count += 1
-                    else:
-                        print('tar:', line.rstrip()[:500], flush=True)
-                    if count == 1 or time.monotonic() - last >= 30:
-                        progress()
-                        last = time.monotonic()
-                status = proc.wait()
-            except BaseException:
-                proc.kill()
-                raise
-        progress()
-        if status:
-            raise SystemExit(f'Windows tar failed with status {status}')
-        print('Extraction finished. Moving source tree...', flush=True)
-        (Path(tmp) / src.name).rename(src)
+    extract(archive, src)
 if (src / 'browser/config/version.txt').read_text().strip() != '162.0.2':
     raise SystemExit('Unexpected Firefox version')
 
