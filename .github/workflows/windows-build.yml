@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install MozillaBuild
-        shell: powershell
+        shell: pwsh
         run: |
           choco install mozillabuild -y
           if ($LASTEXITCODE -ne 0) {
@@ -29,7 +29,7 @@ jobs:
           }
 
       - name: Download Firefox source
-        shell: powershell
+        shell: pwsh
         run: |
           New-Item -ItemType Directory -Force .firefox
           curl.exe -fL --retry 3 `
@@ -39,20 +39,34 @@ jobs:
             throw "Source download failed"
           }
 
-      - name: Prepare and build Kyora
-        shell: powershell
+      - name: Prepare Kyora
+        shell: pwsh
         run: |
           $env:MOZILLABUILD = "C:\mozilla-build"
+          $env:PYTHONUNBUFFERED = "1"
           $bash = "C:\mozilla-build\msys2\usr\bin\bash.exe"
 
           if (!(Test-Path $bash)) {
             throw "MozillaBuild shell not found"
           }
 
-          & $bash -lc 'cd $GITHUB_WORKSPACE && python3 build/windows.py prepare && python3 build/windows.py build'
+          & $bash -lc 'set -ex; cd "$(cygpath -u "$GITHUB_WORKSPACE")"; python3 -u build/windows.py prepare'
 
           if ($LASTEXITCODE -ne 0) {
-            throw "Kyora build failed"
+            throw "Kyora preparation failed"
+          }
+
+      - name: Compile Kyora
+        shell: pwsh
+        run: |
+          $env:MOZILLABUILD = "C:\mozilla-build"
+          $env:PYTHONUNBUFFERED = "1"
+          $bash = "C:\mozilla-build\msys2\usr\bin\bash.exe"
+
+          & $bash -lc 'set -ex; cd "$(cygpath -u "$GITHUB_WORKSPACE")"; python3 -u build/windows.py build'
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Kyora compilation failed"
           }
 
       - name: Upload Windows build

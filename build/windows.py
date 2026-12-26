@@ -25,6 +25,7 @@ if sys.platform != 'win32' or ' ' in str(root):
     raise SystemExit('Use a native Windows MozillaBuild shell under a path without spaces.')
 os.environ.update(MOZCONFIG=config.as_posix(), PYTHONUTF8='1')
 if action == 'prepare':
+    print('Verifying Firefox source checksum...', flush=True)
     expected, filename = (root / 'build/firefox.sha512').read_text().split()
     archive = work / filename
     digest = hashlib.sha512()
@@ -35,6 +36,9 @@ if action == 'prepare':
         raise SystemExit('Source checksum mismatch')
     if src.exists():
         raise SystemExit('Source already present; refusing to overwrite it.')
+
+    print("Extracting firefox source...", flush=True)
+
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         subprocess.run(['tar.exe', '-xf', str(archive), '-C', tmp], check=True)
         (Path(tmp) / src.name).rename(src)
@@ -47,7 +51,8 @@ def mach(*args):
 
 
 if action == 'prepare':
-    mach('bootstrap', '--application-choice=browser')
+    print('Starting non-interactive Mozilla bootstrap...', flush=True)
+    mach('bootstrap', '--application-choice=browser', '--no-interactive')
 elif action == 'build':
     for step in steps:
         subprocess.run([sys.executable, str(root / 'build' / (step + '.py'))], check=True)
