@@ -50,7 +50,7 @@ jobs:
             throw "Source download failed"
           }
 
-      - name: Verify, extract with 7-Zip and bootstrap Kyora
+      - name: Verify, extract with 7-Zip and bootstrap Kyora non-interactively
         shell: pwsh
         run: |
           $env:MOZILLABUILD = "C:\mozilla-build"

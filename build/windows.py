@@ -48,7 +48,7 @@ def mach(*args):
 
 if action == 'prepare':
     print('Starting non-interactive Mozilla bootstrap...', flush=True)
-    mach('bootstrap', '--application-choice=browser', '--no-interactive')
+    mach('--no-interactive', 'bootstrap', '--application-choice=browser')
 elif action == 'build':
     for step in steps:
         subprocess.run([sys.executable, str(root / 'build' / (step + '.py'))], check=True)
