@@ -1,0 +1,27 @@
+/* Kairo Browser - Midnight branding */
+
+@media not ((prefers-contrast) and (prefers-color-scheme: light)) {
+  #aboutDialogContainer {
+    background-color: #101116;
+    color: #f4f2ff;
+    color-scheme: dark;
+  }
+
+  #bottomBox {
+    background-color: #171820;
+  }
+
+  #aboutDialogContainer a {
+    color: #ae9af5;
+  }
+}
+
+#rightBox {
+  background-size: auto 64px;
+  margin-inline: 30px;
+  padding-top: 96px;
+}
+
+#bottomBox {
+  padding: 15px 10px;
+}
