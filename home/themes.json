@@ -1,0 +1,38 @@
+{
+  "Midnight": {
+    "accent": "#a78bfa",
+    "accent2": "#67e8f9",
+    "surface": "#14141f",
+    "line": "#343349"
+  },
+  "Sakura": {
+    "accent": "#fd99b0",
+    "accent2": "#fde7cf",
+    "surface": "#23151e",
+    "line": "#49303e"
+  },
+  "Aurora": {
+    "accent": "#02f896",
+    "accent2": "#85fcf6",
+    "surface": "#0e201c",
+    "line": "#25463b"
+  },
+  "Eclipse": {
+    "accent": "#fb0025",
+    "accent2": "#cccfd7",
+    "surface": "#201216",
+    "line": "#49252e"
+  },
+  "Frost": {
+    "accent": "#80d1fe",
+    "accent2": "#ebf4fe",
+    "surface": "#101c2e",
+    "line": "#29445e"
+  },
+  "Sunset": {
+    "accent": "#fd7b00",
+    "accent2": "#f92778",
+    "surface": "#241423",
+    "line": "#503041"
+  }
+}

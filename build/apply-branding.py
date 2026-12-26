@@ -77,3 +77,41 @@ for original, destination in (
     shutil.copy2(assets / original, content / destination)
 
 print("Kairo wordmarks and Midnight styling applied.")
+
+# Remove inherited Firefox startup promotional pages.
+prefs = target / "pref/firefox-branding.js"
+text = prefs.read_text()
+
+for name in (
+    "startup.homepage_override_url",
+    "startup.homepage_welcome_url",
+    "startup.homepage_welcome_url.additional",
+):
+    text = re.sub(
+        rf'pref\("{re.escape(name)}",\s*".*?"\);',
+        f'pref("{name}", "");',
+        text,
+    )
+
+prefs.write_text(text)
+
+print("Inherited Firefox welcome URLs cleared.")
+
+# Kairo development privacy defaults.
+prefs = target / "pref/firefox-branding.js"
+
+marker = "// Kairo privacy defaults"
+text = prefs.read_text().split(marker, 1)[0].rstrip()
+
+prefs.write_text(text + "\n\n" + marker + """
+pref("datareporting.policy.dataSubmissionEnabled", false);
+pref("datareporting.healthreport.uploadEnabled", false);
+pref("datareporting.usage.uploadEnabled", false);
+pref("datareporting.policy.firstRunURL", "");
+pref("browser.preonboarding.enabled", false);
+pref("app.shield.optoutstudies.enabled", false);
+pref("app.normandy.enabled", false);
+pref("nimbus.enabled", false);
+""")
+
+print("Kairo privacy defaults applied.")
