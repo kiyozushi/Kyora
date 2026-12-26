@@ -15,9 +15,43 @@ const TINT = "kairo.canvas.tint";
 const ACCENT = "kairo.canvas.accent";
 const isHex = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 let seedsPromise;
+const PERSONAL = "kairo.canvas.personal.";
+
+function readPersonal(key) {
+  const fallback = {
+    name: `Import ${Number(key.slice(6)) + 1}`,
+    tint: Services.prefs.getStringPref(TINT, "preset"),
+    secondary: ""
+  };
+
+  try {
+    return {
+      ...fallback,
+      ...JSON.parse(Services.prefs.getStringPref(
+        PERSONAL + key, "{}"
+      ))
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function writePersonal(key, settings) {
+  Services.prefs.setStringPref(
+    PERSONAL + key, JSON.stringify(settings)
+  );
+}
+
+function selectedPersonal() {
+  const key = Services.prefs.getStringPref(WALL_PREF, "theme");
+  return SLOTS.includes(key) ? key : null;
+}
 
 async function updateAccent() {
-  const tint = Services.prefs.getStringPref(TINT, "preset");
+  const personal = selectedPersonal();
+  const tint = personal
+    ? readPersonal(personal).tint
+    : Services.prefs.getStringPref(TINT, "preset");
   let accent = isHex(tint) ? tint : "";
   if (tint === "auto") {
     seedsPromise ??= fetch("chrome://branding/content/kairo-home/seeds.json").then(r => r.json());
@@ -157,7 +191,17 @@ export class KairoHomeParent extends JSWindowActorParent {
             try { frames[key] = JSON.parse(raw); } catch { /* Use centred defaults. */ }
           }
         }
-        return { choice, library, frames, ...await updateAccent() };
+        const personal = {};
+        for (const key of Object.keys(library)) {
+          personal[key] = readPersonal(key);
+          if (!Services.prefs.prefHasUserValue(PERSONAL + key)) {
+            writePersonal(key, personal[key]);
+          }
+        }
+        return {
+          choice, library, frames, personal,
+          ...await updateAccent()
+        };
       }
       case "KairoHome:Frame": {
         const { key, frame } = message.data;
@@ -171,7 +215,12 @@ export class KairoHomeParent extends JSWindowActorParent {
       case "KairoHome:Tint": {
         const tint = message.data;
         if (!isHex(tint) && !["auto", "preset"].includes(tint)) throw new Error("Invalid tint");
-        Services.prefs.setStringPref(TINT, tint);
+        const key = selectedPersonal();
+        if (key) {
+          writePersonal(key, { ...readPersonal(key), tint });
+        } else {
+          Services.prefs.setStringPref(TINT, tint);
+        }
         return changed();
       }
       case "KairoHome:ChooseWallpaper": {
@@ -195,6 +244,11 @@ export class KairoHomeParent extends JSWindowActorParent {
         const path = file(key);
         await IOUtils.write(path, bytes, { tmpPath: `${path}.tmp`, noOverwrite: true });
         Services.prefs.setStringPref(`kairo.canvas.seed.${key}`, seed);
+        writePersonal(key, {
+          name: `Import ${Number(key.slice(6)) + 1}`,
+          tint: "auto",
+          secondary: ""
+        });
         Services.prefs.setStringPref(WALL_PREF, key);
         return changed();
       }
@@ -205,6 +259,7 @@ export class KairoHomeParent extends JSWindowActorParent {
         }
         await IOUtils.remove(file(key), { ignoreAbsent: true });
         Services.prefs.clearUserPref(FRAME + key);
+        Services.prefs.clearUserPref(PERSONAL + key);
         Services.prefs.clearUserPref(`kairo.canvas.seed.${key}`);
         Services.prefs.setStringPref(WALL_PREF, "theme");
         return changed();
