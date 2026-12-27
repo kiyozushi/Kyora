@@ -1,4 +1,4 @@
-"""Native x64 Windows developer build in MozillaBuild. Never use Linux's objdir."""
+"""Native x64 Windows build in MozillaBuild. Never use Linux's objdir."""
 import argparse
 import hashlib
 import os
@@ -11,7 +11,14 @@ root = Path(__file__).resolve().parents[1]
 work = root / '.firefox'
 src = work / 'firefox-162.0.2'
 config = root / 'build/windows.mozconfig'
-steps = ['apply-branding', 'apply-home', 'enable-home', 'apply-canvas', 'apply-chrome']
+steps = [
+    'apply-branding',
+    'apply-home',
+    'enable-home',
+    'apply-canvas',
+    'apply-chrome',
+    'apply-license',
+]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('action', choices=['check', 'prepare', 'build', 'test', 'run'])
 action = parser.parse_args().action
@@ -53,6 +60,8 @@ elif action == 'build':
     for step in steps:
         subprocess.run([sys.executable, str(root / 'build' / (step + '.py'))], check=True)
     mach('build', '-j4')
+    # Create Mozilla's native Windows distribution package, not just dist/bin.
+    mach('package')
 elif action == 'test':
     subprocess.run([sys.executable, str(root / 'tests/firefox.py')], check=True)
 elif action == 'run':

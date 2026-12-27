@@ -45,7 +45,7 @@ and env MOZ_ENABLE_WAYLAND=1 "$check/kyora/kyora" -no-remote -profile "$check/pr
 
 ## Source and licences
 
-The source overlay contains the known modified browser paths from the five
+The source overlay contains the known modified browser paths from the six
 patch scripts, local branding and selected Git-tracked inputs. It uses
 the local checkout and does not prove the build provenance. Inspect it with
 `tar -tJf` and compare your actual edits with a clean upstream extraction.
@@ -64,20 +64,27 @@ search provider terms separately. This checklist is not legal clearance.
 
 ## Windows
 
-The current CI artifact is a development bin directory. Do not publish it
-as-is. Prefer a native Windows Mach package. Inspect and unpack into a clean
-folder containing kyora.exe and its runtime. Check the source revision and
-compare Windows-specific changes to the overlay. Include any missing changes
-and notices. If using Authenticode, sign the intended PE files with a trusted
-code-signing certificate and timestamp, then verify with
-`signtool verify /pa /v kyora.exe` before archiving. Keep third-party
-signatures intact. Without a certificate label it **not Authenticode signed**.
-An OpenSSH signature does not establish a Windows publisher.
+The Windows workflow now applies the same six Kyora source patches as the
+Linux build, including the distributor link in `about:license`, then runs
+`mach package` and uploads the native package. A previous Windows
+development artifact was smoke-tested, but that does not validate this
+native package.
 
-Pass that clean folder as an additional argument to stage.py to generate
-a new combined candidate. Retest the resulting archives on both systems.
-Use a fresh profile in Windows and confirm the policy and branding as above.
-The running CI job does not incorporate this patch.
+Download and extract the GitHub Actions artifact wrapper. Extract the
+contained `Kyora-Windows-x64.zip` into a clean directory whose top level
+contains `kyora.exe` and the runtime files. Pass that directory as the
+Windows input to `release/stage.py`. The staging script adds Kyora notices
+and the per-install update policy to a copy of the package.
+
+Inspect and test the staged ZIP on Windows with a fresh profile. Confirm
+`about:license`, `about:policies`, `about:support`, first launch, theme
+persistence, browsing and video playback. Check the source revision and
+compare Windows-specific changes to the source overlay. Include missing
+changes and notices before signing. If using Authenticode, sign the intended
+PE files with a trusted code-signing certificate and timestamp, then verify
+with `signtool verify /pa /v kyora.exe`. Keep third-party signatures intact.
+Without a certificate label it **not Authenticode signed**. An OpenSSH
+signature does not establish a Windows publisher.
 
 ## Sign locally after testing
 
@@ -111,7 +118,7 @@ difference. Then run
 
 ```fish
 set allowed (mktemp)
-and printf 'kyora %s\n' (cat Kyora.pub) > "$allowed"
+and printf 'kyora %s\\n' (cat Kyora.pub) > "$allowed"
 and ssh-keygen -Y verify -f "$allowed" -I kyora -n kyora-release -s SHA256SUMS.sig < SHA256SUMS
 and sha256sum -c SHA256SUMS
 ```
