@@ -53,9 +53,9 @@ jobs:
       - name: Verify, extract with 7-Zip and bootstrap Kyora non-interactively
         shell: pwsh
         run: |
-          $env:MOZILLABUILD = "C:\mozilla-build"
+          $env:MOZILLABUILD = "C:\\mozilla-build"
           $env:PYTHONUNBUFFERED = "1"
-          $bash = "C:\mozilla-build\msys2\usr\bin\bash.exe"
+          $bash = "C:\\mozilla-build\\msys2\\usr\\bin\\bash.exe"
 
           if (!(Test-Path $bash)) {
             throw "MozillaBuild shell not found"
@@ -67,23 +67,35 @@ jobs:
             throw "Kyora preparation failed"
           }
 
-      - name: Compile Kyora
+      - name: Build and package Kyora
         shell: pwsh
         run: |
-          $env:MOZILLABUILD = "C:\mozilla-build"
+          $env:MOZILLABUILD = "C:\\mozilla-build"
           $env:PYTHONUNBUFFERED = "1"
-          $bash = "C:\mozilla-build\msys2\usr\bin\bash.exe"
+          $bash = "C:\\mozilla-build\\msys2\\usr\\bin\\bash.exe"
 
           & $bash -lc 'set -ex; cd "$(cygpath -u "$GITHUB_WORKSPACE")"; python3 -u build/windows.py build'
 
           if ($LASTEXITCODE -ne 0) {
-            throw "Kyora compilation failed"
+            throw "Kyora build or native packaging failed"
           }
 
-      - name: Upload Windows build
+      - name: Verify native Windows package
+        shell: pwsh
+        run: |
+          $package = ".firefox/obj-win64/dist/kyora-162.0.2.en-US.win64.zip"
+          if (!(Test-Path $package -PathType Leaf)) {
+            Get-ChildItem ".firefox/obj-win64/dist" -Force | Format-Table Name, Length
+            throw "Expected native package was not created: $package"
+          }
+          New-Item -ItemType Directory -Force "release-output" | Out-Null
+          Copy-Item $package "release-output/Kyora-Windows-x64.zip"
+          Get-FileHash "release-output/Kyora-Windows-x64.zip" -Algorithm SHA256
+
+      - name: Upload native Windows package
         uses: actions/upload-artifact@v4
         with:
-          name: Kyora-Windows-x64
-          path: .firefox/obj-win64/dist/bin/
+          name: Kyora-Windows-x64-native-package
+          path: release-output/Kyora-Windows-x64.zip
           if-no-files-found: error
           retention-days: 7
