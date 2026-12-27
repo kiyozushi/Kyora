@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/kairo-chrome
+      - release/windows-native-package
     paths:
       - '.github/workflows/windows-build.yml'
 
@@ -53,9 +54,9 @@ jobs:
       - name: Verify, extract with 7-Zip and bootstrap Kyora non-interactively
         shell: pwsh
         run: |
-          $env:MOZILLABUILD = "C:\\mozilla-build"
+          $env:MOZILLABUILD = "C:\mozilla-build"
           $env:PYTHONUNBUFFERED = "1"
-          $bash = "C:\\mozilla-build\\msys2\\usr\\bin\\bash.exe"
+          $bash = "C:\mozilla-build\\msys2\\usr\\bin\\bash.exe"
 
           if (!(Test-Path $bash)) {
             throw "MozillaBuild shell not found"
@@ -70,9 +71,9 @@ jobs:
       - name: Build and package Kyora
         shell: pwsh
         run: |
-          $env:MOZILLABUILD = "C:\\mozilla-build"
+          $env:MOZILLABUILD = "C:\mozilla-build"
           $env:PYTHONUNBUFFERED = "1"
-          $bash = "C:\\mozilla-build\\msys2\\usr\\bin\\bash.exe"
+          $bash = "C:\mozilla-build\\msys2\\usr\\bin\\bash.exe"
 
           & $bash -lc 'set -ex; cd "$(cygpath -u "$GITHUB_WORKSPACE")"; python3 -u build/windows.py build'
 
