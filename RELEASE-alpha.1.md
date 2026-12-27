@@ -13,7 +13,13 @@ Follow the Linux instructions in the README to verify the archive and start with
 
 ## Windows x64
 
-Build and native testing are pending.
+Nico tested an earlier Windows development build on Windows 11 and reported successful startup, browsing, video playback, theme switching and persistence after restart. The native release package still needs to be built and verified.
+
+## Credits
+
+- **Developer:** kiyozushi
+- **First external Windows tester:** Nico
+- **Browser foundation:** Firefox contributors
 
 ## Testing scope
 
