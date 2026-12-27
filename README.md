@@ -1,35 +1,74 @@
-# Kyora
+<p align="center"><img src="branding/orbit-128.png" width="88" alt="Kyora logo"></p>
 
-**Your browser, Your way.** · Designed by kiyozushi
+<h1 align="center">Kyora</h1>
+<p align="center"><strong>Your browser, your way.</strong></p>
+<p align="center"><a href="https://github.com/kiyozushi/Kyora/releases/tag/v0.1.0-alpha.1">First Light · Alpha 1</a> &nbsp;·&nbsp; <a href="https://github.com/kiyozushi/Kyora/issues">Report a bug</a> &nbsp;·&nbsp; <a href="https://discord.gg/Qm77hy325p">Kairo Discord</a></p>
 
-Kyora is a Firefox-based browser in the Kairo ecosystem. Open **Studio** on the home page to choose a landscape, import a wallpaper or match the browser toolbar to your image.
+Kyora is an independent Firefox-based browser by **kiyozushi**, part of the Kairo ecosystem. Pick a landscape for your new tabs, frame your own wallpaper and let its colours carry through to the toolbar and tabs.
 
-## Alpha 1 testing
+## Download First Light
 
-The Linux x86_64 package passed a local smoke test on EndeavourOS under Wayland. Windows x64 testing is pending. Automatic updates have not been verified. Use a separate test profile and keep your usual browser as the default.
+| Platform | Download | Tested on |
+| --- | --- | --- |
+| Windows x64 | [Windows ZIP](https://github.com/kiyozushi/Kyora/releases/download/v0.1.0-alpha.1/kyora-0.1.0-alpha.1-windows-x64.zip) · [SHA-256](https://github.com/kiyozushi/Kyora/releases/download/v0.1.0-alpha.1/kyora-0.1.0-alpha.1-windows-x64.zip.sha256) | Windows 10 x64 |
+| Linux x86_64 | [Linux tar.xz](https://github.com/kiyozushi/Kyora/releases/download/v0.1.0-alpha.1/kyora-0.1.0-alpha.1-linux-x86_64.tar.xz) · [SHA-256](https://github.com/kiyozushi/Kyora/releases/download/v0.1.0-alpha.1/kyora-0.1.0-alpha.1-linux-x86_64.tar.xz.sha256) | EndeavourOS on Wayland |
 
-## Try the Linux package
+> [!IMPORTANT]
+> This is an experimental alpha. Automatic browser updates are disabled. Get security updates manually from [Releases](https://github.com/kiyozushi/Kyora/releases). Keep your usual browser for sensitive browsing and use the separate test profile below.
 
-Place the archive and its matching checksum in an empty directory. Open a terminal there and run the following in Fish. The browser opens only if verification and extraction succeed.
+Windows 11 testing covered an earlier development build. The Windows executable has no Authenticode signature. The [release assets](https://github.com/kiyozushi/Kyora/releases/tag/v0.1.0-alpha.1) include an Ed25519 signature for the SHA-256 manifest, the public key and individual checksums.
 
-```fish
-sha256sum -c kyora-0.1.0-alpha.1-linux-x86_64.tar.xz.sha256
-and tar -xJf kyora-0.1.0-alpha.1-linux-x86_64.tar.xz
-and mkdir -p test-profile
-and ./kyora/kyora -no-remote -profile "$PWD/test-profile"
+## Open Kyora
+
+### Windows
+
+Extract the entire ZIP. Open PowerShell inside the extracted `kyora` folder and run these commands.
+
+```powershell
+New-Item -ItemType Directory -Force -Path .\test-profile | Out-Null
+.\kyora.exe -no-remote -profile "$PWD\test-profile"
 ```
 
-To keep your settings, close Kyora and run the following from the same directory.
+### Linux
 
-```fish
-./kyora/kyora -no-remote -profile "$PWD/test-profile"
+Save the archive and its SHA-256 file in the same directory. Open a terminal there and run these commands.
+
+```bash
+sha256sum -c kyora-0.1.0-alpha.1-linux-x86_64.tar.xz.sha256 &&
+tar -xJf kyora-0.1.0-alpha.1-linux-x86_64.tar.xz &&
+cd kyora &&
+mkdir -p test-profile &&
+./kyora -no-remote -profile "$PWD/test-profile"
 ```
+
+On either platform, reopen Kyora by running the last line from inside the `kyora` folder. Your settings and imported wallpapers stay in `test-profile`. Back up that folder before replacing the extracted files.
 
 ## Canvas Studio
 
-Choose **Midnight**, **Sakura**, **Aurora**, **Eclipse**, **Frost** or **Sunset** under **Official Themes**. To mix a palette with a different landscape, pick a separate **Wallpaper**. Enable **Wallpaper colours** to derive the toolbar accents from that image.
+Open **Studio** on the home page and choose an **Official Theme**.
 
-Use **Browse** to import a PNG, JPEG or WebP up to 12 MiB. Each profile can store up to 12 imports. Adjust the zoom and position under **Framing**, then open a new tab to see the result.
+| Midnight | Sakura | Aurora | Eclipse | Frost | Sunset |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| ![Midnight landscape](home/tile-midnight.webp) | ![Sakura landscape](home/tile-sakura.webp) | ![Aurora landscape](home/tile-aurora.webp) | ![Eclipse landscape](home/tile-eclipse.webp) | ![Frost landscape](home/tile-frost.webp) | ![Sunset landscape](home/tile-sunset.webp) |
+
+Try **Sakura** with the **Midnight** wallpaper. Turn on **Wallpaper colours** to see how the toolbar changes, or choose **Accent** to set a colour yourself.
+
+Use **Browse** to import a PNG, JPEG or WebP up to 12 MiB. Each profile stores up to 12 imports. Adjust zoom and position under **Framing**, then open a new tab to see the result.
+
+## Feedback and credits
+
+[Open an issue](https://github.com/kiyozushi/Kyora/issues/new) with your operating system, Kyora version, steps to reproduce the problem and what happened. Remove personal details from screenshots before sharing.
+
+Created by **kiyozushi**. Special thanks to **Nico**, Kyora’s first external Windows tester, and to Mozilla and the Firefox contributors.
+
+## Source and licensing
+
+First Light is based on Firefox 162.0.2. Download the [release source overlay](https://github.com/kiyozushi/Kyora/releases/download/v0.1.0-alpha.1/kyora-0.1.0-alpha.1-source-overlay.tar.xz) ([SHA-256](https://github.com/kiyozushi/Kyora/releases/download/v0.1.0-alpha.1/kyora-0.1.0-alpha.1-source-overlay.tar.xz.sha256)) and follow the included `SOURCE.txt` for the Linux and Windows source trees. Use this overlay together with the upstream Firefox source specified there.
+
+MPL-covered files and their modifications remain available under the [Mozilla Public License 2.0](release/MPL-2.0.txt). See the [release notice](release/NOTICE.txt) and `about:license` in Kyora for further details. Mozilla does not sponsor or endorse Kyora.
+
+<details>
+<summary><strong>Developer setup and native builds</strong></summary>
 
 ## Native development
 
@@ -59,7 +98,7 @@ mkdir -p .firefox/kairo-profile
 
 `tests/firefox.py` launches the compiled browser with a disposable profile, enabling Marionette system access only for those child processes. It deliberately submits an invalid preset to check rejection. The old `./kairo-dev` WebExtension launcher cannot exercise native actors or browser chrome.
 
-## Windows x64 · experimental source build, not yet verified on Windows
+## Windows x64 development build
 
 Use Windows 10/11 x64, at least 40 GB free, and the [MozillaBuild shell](https://firefox-source-docs.mozilla.org/setup/windows_build.html). Clone to a short path without spaces, such as `C:/Kyora`. From the repository root in MozillaBuild:
 
@@ -72,7 +111,7 @@ python3 build/windows.py test
 python3 build/windows.py run
 ```
 
-Prepare verifies the pinned SHA-512, extracts a fresh source tree and runs Mozilla's bootstrap with `--no-interactive`. Use build, test and run for subsequent iterations. The Windows object tree and profile are separate from Linux. `python3 tests/platforms.py` checks inputs only. Do not distribute builds until native testing, update isolation, licensing and signing have been reviewed.
+Prepare verifies the pinned SHA-512, extracts a fresh source tree and runs Mozilla's bootstrap with `--no-interactive`. Use build, test and run for subsequent iterations. The Windows object tree and profile are separate from Linux. `python3 tests/platforms.py` checks inputs only. For the published Alpha 1 build inputs, use the release source overlay linked above.
 
 ## Initial native setup
 
@@ -100,3 +139,5 @@ Do not run a second build against the same object tree. `./build/prepare --check
 mkdir -p .firefox/native-profile
 .firefox/obj-162.0.2/dist/bin/kyora -no-remote -profile "$PWD/.firefox/native-profile" about:blank
 ```
+
+</details>
